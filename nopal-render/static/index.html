@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Exposure Window &middot; NopalCyber</title>
+<style>
+:root{
+  --ink:#0A0B0D;
+  --ink2:#12141A;
+  --panel:#171A21;
+  --line:#262A33;
+  --paper:#FFFFFF;
+  --wash:#F5F7FA;
+  --wash2:#ECEFF4;
+  --amber:#E89B3C;
+  --amber-lo:#8A5410;
+  --amber-bg:#FDF3E5;
+  --blue:#3B6EF0;
+  --blue-lo:#1E47B5;
+  --mute:#5C6474;
+  --mute2:#8A91A0;
+  --good:#12735A;
+  --good-bg:#E9F5F1;
+  --risk:#A93A26;
+  --risk-bg:#FBEDE9;
+  --dsp:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --bdy:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--bdy);color:var(--ink);background:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.55}
+img,svg{max-width:100%}
+button{font:inherit;cursor:pointer}
+h1,h2,h3,h4{margin:0;font-family:var(--dsp);font-weight:700;letter-spacing:.01em;line-height:1.12}
+p{margin:0 0 12px}
+a{color:var(--blue-lo)}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:60;background:rgba(10,11,13,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.top .in{max-width:1120px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+.mark{display:flex;align-items:center;gap:10px;min-width:0}
+.mark .wm{font-family:var(--dsp);font-weight:700;letter-spacing:.16em;font-size:15px;color:#fff;text-transform:uppercase;white-space:nowrap}
+.mark .wm i{color:var(--amber);font-style:normal}
+.top .sp{flex:1}
+.top .by{color:var(--mute2);font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.btn{border:0;border-radius:2px;background:var(--blue);color:#fff;padding:11px 20px;font-weight:600;font-size:14px;letter-spacing:.02em}
+.btn:hover{background:#2E5BD4}
+.btn.alt{background:transparent;color:#fff;border:1px solid #40454F}
+.btn.alt:hover{border-color:var(--amber);color:var(--amber)}
+.btn.amber{background:var(--amber);color:#171008}
+.btn.amber:hover{background:#F0AB55}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- dark screens ---------- */
+.dark{background:var(--ink);color:#EDEFF3}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);margin:0 0 14px}
+.hero{padding:52px 0 20px}
+.hero h1{font-size:clamp(34px,6.2vw,64px);text-transform:uppercase;letter-spacing:-.005em;color:#fff;max-width:16ch}
+.hero .lede{color:#B9BFCB;font-size:clamp(16px,2.1vw,19px);max-width:60ch;margin-top:18px}
+.hero .lede b{color:#fff;font-weight:600}
+
+/* hero figure */
+.fig{margin:26px 0 0;border:1px solid var(--line);background:linear-gradient(180deg,#0C0E12 0%,#08090B 100%);border-radius:3px;overflow:hidden}
+.fig .cap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 18px;border-top:1px solid var(--line);background:#0B0D11}
+.fig .live{font-size:14px;color:#C6CBD5;max-width:64ch}
+.fig .live b{color:var(--amber);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9AA2B1}
+.pill b{color:#fff;font-family:var(--bdy);font-size:13px;letter-spacing:0;text-transform:none}
+.ctl{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid var(--line);background:#0B0D11}
+.ctl label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7C8494;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;height:3px;background:#2B2F38;border-radius:2px;flex:1;outline-offset:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--amber);border:3px solid #0B0D11;box-shadow:0 0 0 1px var(--amber)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--amber);border:3px solid #0B0D11}
+.note{font-size:12.5px;color:#7C8494}
+
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:34px 0 10px}
+.card-d{border:1px solid var(--line);background:var(--ink2);padding:20px;border-radius:3px}
+.card-d h3{font-size:15px;color:#fff;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.card-d p{color:#A7AEBB;font-size:14px;margin:0}
+.trade{margin:30px 0 10px;border-left:2px solid var(--amber);padding:4px 0 4px 18px;color:#C6CBD5;font-size:15px;max-width:78ch}
+.startrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:30px 0 58px}
+.startrow .note{color:#7C8494}
+
+/* ---------- questions ---------- */
+.qwrap{max-width:780px;margin:0 auto;padding:34px 20px 70px}
+.prog{height:2px;background:#20232B;border-radius:2px;overflow:hidden;margin-bottom:26px}
+.prog i{display:block;height:100%;background:var(--amber);width:0;transition:width .25s ease}
+.qcount{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7C8494;margin-bottom:12px}
+.qtitle{font-size:clamp(22px,3.4vw,30px);color:#fff;text-transform:none;letter-spacing:-.01em}
+.qhelp{color:#9AA2B1;font-size:15px;margin-top:12px;max-width:62ch}
+.opts{display:grid;gap:10px;margin:26px 0 0}
+.opt{text-align:left;background:var(--ink2);border:1px solid var(--line);color:#E4E7EC;padding:16px 18px;border-radius:3px;font-size:15.5px;display:flex;gap:14px;align-items:flex-start;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--amber);background:#191C23}
+.opt .k{font-family:var(--mono);font-size:11px;color:#6E7686;padding-top:3px}
+.opt.on{border-color:var(--amber);background:#1C1A15}
+.tin{width:100%;background:var(--ink2);border:1px solid var(--line);color:#fff;padding:15px 16px;border-radius:3px;font-size:16px;font-family:var(--bdy)}
+.tin:focus{outline:2px solid var(--amber);outline-offset:1px}
+.qnav{display:flex;gap:12px;align-items:center;margin-top:26px}
+.qnav .sp{flex:1}
+.fields{display:grid;gap:14px;margin-top:24px}
+.fields label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7C8494;margin-bottom:7px}
+
+/* ---------- report ---------- */
+#report{background:var(--paper);color:var(--ink)}
+.rwrap{max-width:900px;margin:0 auto;padding:0 20px}
+.rhead{background:var(--ink);color:#fff;padding:44px 0 40px;border-bottom:3px solid var(--amber)}
+.rhead .cli{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8A91A0;margin-top:16px}
+.rhead h1{font-size:clamp(28px,5vw,50px);text-transform:uppercase;color:#fff;margin-top:10px}
+.rhead .sub{color:var(--amber);font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-top:14px}
+.scorebig{display:flex;align-items:baseline;gap:14px;margin-top:26px}
+.scorebig .n{font-family:var(--dsp);font-size:64px;font-weight:700;line-height:1;color:var(--amber)}
+.scorebig .of{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8A91A0}
+.vname{font-size:26px;color:#fff;font-family:var(--dsp);font-weight:700;margin-top:10px}
+
+.sect{padding:46px 0;border-bottom:1px solid var(--wash2)}
+.sect.wash{background:var(--wash)}
+.plabel{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-lo);margin-bottom:10px}
+.sect h2{font-size:clamp(22px,3.6vw,34px);text-transform:uppercase;letter-spacing:-.005em}
+.lede{font-size:16px;color:var(--mute);max-width:74ch;margin-top:14px}
+h3.blk{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:34px 0 14px;font-weight:600}
+
+.box{border:1px solid var(--wash2);background:#fff;border-radius:3px;padding:22px}
+.box.tint{background:var(--wash);border-color:#DFE4EC}
+.box.amberb{background:var(--amber-bg);border-color:#F1DDBE}
+.box.riskb{background:var(--risk-bg);border-color:#F0D5CD}
+.box.goodb{background:var(--good-bg);border-color:#CFE6DE}
+.box h4{font-size:16px;margin-bottom:10px}
+.box p:last-child{margin-bottom:0}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.tile{border:1px solid var(--wash2);border-radius:3px;padding:18px;background:#fff}
+.tile .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute2);min-height:26px}
+.tile .val{font-family:var(--dsp);font-size:30px;font-weight:700;margin:6px 0 6px;letter-spacing:-.02em}
+.tile .sub{font-size:13px;color:var(--mute)}
+.tile.hi{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.tile.hi .val{color:var(--amber-lo)}
+
+.strip{display:grid;gap:8px;margin-top:22px}
+.strip .sb{border:1px solid var(--line);border-left:3px solid #3A3F4A;background:#12141A;padding:13px 16px;border-radius:2px}
+.strip .sb .r{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#7C8494}
+.strip .sb .n{font-family:var(--dsp);font-weight:700;font-size:17px;color:#fff;margin:4px 0 5px}
+.strip .sb .m{font-size:14px;color:#A7AEBB}
+.strip .sb.here{border-left-color:var(--amber);background:#1C1A15;border-color:#3A2F1C}
+.strip .sb.here .r{color:var(--amber)}
+.strip .sb.here .m{color:#DDE1E8}
+.bands{display:grid;gap:8px;margin-top:14px}
+.band{border:1px solid var(--wash2);border-left:3px solid #D6DBE4;padding:14px 16px;background:#fff;border-radius:2px}
+.band .r{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute2)}
+.band .n{font-family:var(--dsp);font-weight:700;font-size:17px;margin:4px 0 5px}
+.band .m{font-size:14px;color:var(--mute)}
+.band .w{font-size:13px;color:var(--mute2);margin-top:6px}
+.band.here{border-left-color:var(--amber);background:var(--amber-bg);border-color:#F1DDBE}
+.band.here .r{color:var(--amber-lo)}
+.band.next{border-left-color:var(--blue)}
+.band.next .w{color:var(--blue-lo)}
+
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.area{border:1px solid var(--wash2);border-radius:3px;padding:20px;background:#fff}
+.area .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.area .nm{font-family:var(--dsp);font-weight:700;font-size:19px}
+.area .sc{font-family:var(--dsp);font-weight:700;font-size:22px;white-space:nowrap}
+.area .tagline{font-size:14px;color:var(--mute);margin-top:6px}
+.area .bar{height:8px;background:var(--wash2);border-radius:2px;margin:14px 0 6px;position:relative;overflow:hidden}
+.area .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:2px}
+.area .bar .zone{position:absolute;top:0;bottom:0;left:30%;width:40%;background:rgba(232,155,60,.18)}
+.area .anch{font-size:12.5px;color:var(--mute2);margin-top:8px}
+.wkbadge{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:var(--risk);color:#fff;padding:3px 8px;border-radius:2px;margin-bottom:8px}
+.rows{margin-top:14px;border-top:1px solid var(--wash2)}
+.row{padding:12px 0;border-bottom:1px solid var(--wash2)}
+.row:last-child{border-bottom:0}
+.row .q{font-size:14.5px;font-weight:600}
+.row .a{font-size:13.5px;color:var(--mute);margin-top:4px}
+.row .s{font-family:var(--dsp);font-weight:700;font-size:16px;float:right;margin-left:12px}
+
+
+.feel{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.feel .f{border-left:3px solid var(--wash2);padding:2px 0 2px 14px}
+.feel .f .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute2)}
+.feel .f .v{font-size:14.5px;margin-top:4px}
+
+.sum{border:1px solid #DFE4EC;background:var(--wash);border-radius:3px;padding:22px}
+.sum ul{margin:0;padding-left:20px}
+.sum li{margin-bottom:10px;font-size:15.5px}
+.sum li:last-child{margin-bottom:0}
+.sum li b{font-weight:700}
+
+.walk{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+.wstop{border:1px solid var(--line);background:#0F1116;color:#DDE1E8;border-radius:3px;padding:14px;text-align:left}
+.wstop:hover{border-color:var(--amber)}
+.wstop .n{font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:.14em}
+.wstop .t{font-size:14px;font-weight:600;margin:6px 0 4px}
+.wstop .m{font-family:var(--mono);font-size:10.5px;color:#7C8494;letter-spacing:.1em}
+
+.sums{display:grid;gap:10px;margin-top:14px}
+.line{display:flex;gap:14px;align-items:baseline;padding:11px 14px;border:1px solid var(--wash2);border-radius:2px;background:#fff;font-size:14.5px}
+.line .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute2);min-width:112px}
+.line .v{flex:1}
+.eq{font-family:var(--mono);font-size:14px;background:var(--ink);color:#EDEFF3;padding:16px 18px;border-radius:3px;overflow-x:auto;white-space:nowrap}
+.eq b{color:var(--amber);font-weight:600}
+.bignum{font-family:var(--dsp);font-size:clamp(40px,8vw,68px);font-weight:700;letter-spacing:-.02em;line-height:1}
+.bignum.amber{color:var(--amber-lo)}
+
+.levers{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:14px}
+.lev{border:1px solid #DFE4EC;background:#fff;border-radius:3px;padding:16px}
+.lev .t{font-weight:700;font-size:14.5px}
+.lev .d{font-size:12.5px;color:var(--mute);margin:4px 0 12px}
+.lev .row2{display:flex;align-items:center;gap:12px}
+.lev output{font-family:var(--dsp);font-weight:700;font-size:19px;min-width:90px;text-align:right}
+.lev input[type=range]{background:#DDE2EA}
+.lev input[type=range]::-webkit-slider-thumb{border-color:#fff;box-shadow:0 0 0 1px var(--amber)}
+
+.gap{border:1px solid var(--wash2);border-radius:3px;background:#fff;margin-bottom:16px;overflow:hidden}
+.gap .gh{background:var(--ink);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.gap .gh .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#9AA2B1}
+.gap .gh .sev{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:2px;background:var(--risk);color:#fff}
+.gap .gh .sev.med{background:var(--amber);color:#171008}
+.gap .quote{padding:20px 18px 6px;font-family:var(--dsp);font-size:21px;font-weight:700;line-height:1.3}
+.gap .meta{padding:0 18px 16px}
+.gap .meta .m{font-size:13.5px;color:var(--mute);margin-top:6px}
+.gap .meta .m b{color:var(--ink)}
+.gap .ownq{padding:16px 18px;border-top:1px solid #F1DDBE;background:var(--amber-bg);font-size:15px}
+.gap .ownq b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-lo);margin-bottom:6px}
+.voice{border-left:3px solid var(--amber);padding:2px 0 2px 16px;margin-bottom:16px}
+.voice .vq{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute2)}
+.voice .vt{font-family:var(--dsp);font-weight:700;font-size:18px;line-height:1.35;margin-top:5px}
+.own-lab{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7C8494;margin:22px 0 7px}
+.gap .why{padding:16px 18px;border-top:1px solid var(--wash2);background:var(--wash);font-size:15px}
+.gap .fix{padding:18px;border-top:1px solid var(--wash2);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gap .fix .h{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute2);margin-bottom:6px}
+.gap .fix .mnames{font-weight:700;font-size:14.5px;color:var(--amber-lo)}
+.gap .fix p{font-size:14px;margin:6px 0 0;color:var(--mute)}
+
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mod{border:1px solid var(--wash2);border-left:3px solid var(--amber);padding:14px 16px;background:#fff;border-radius:2px}
+.mod .n{font-weight:700;font-size:15px}
+.mod .d{font-size:13.5px;color:var(--mute);margin-top:4px}
+
+.phase{border:1px solid var(--wash2);border-radius:3px;background:#fff;padding:22px;margin-bottom:14px}
+.phase .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;background:var(--ink);color:#fff;padding:4px 10px;border-radius:2px}
+.phase .wk{font-family:var(--mono);font-size:11px;color:var(--mute2);letter-spacing:.12em;margin-left:10px}
+.phase h4{font-size:20px;margin:12px 0 6px}
+.phase .own{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber-lo);margin-bottom:10px}
+.phase p{font-size:15px;color:var(--mute)}
+.phase .cum{font-size:14px;border-top:1px solid var(--wash2);padding-top:12px;margin-top:12px}
+.phase.later{border-style:dashed;background:var(--wash)}
+
+.state{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.state .s{border:1px solid var(--wash2);border-radius:3px;padding:20px;background:#fff}
+.state .s.fut{background:var(--ink);color:#DDE1E8;border-color:var(--ink)}
+.state .s .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute2);margin-bottom:12px}
+.state .s.fut .t{color:var(--amber)}
+.state .s ul{margin:0;padding-left:18px}
+.state .s li{font-size:14.5px;margin-bottom:9px}
+.state .s .one{margin-top:14px;padding-top:12px;border-top:1px solid var(--wash2);font-size:14px;color:var(--mute)}
+.state .s.fut .one{border-top-color:#2A2E37;color:#A7AEBB}
+
+.rec{border-bottom:1px solid var(--wash2);padding:14px 0}
+.rec:last-child{border-bottom:0}
+.rec .tp{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute2)}
+.rec .qq{font-size:13.5px;color:var(--mute);margin-top:5px}
+.rec .aa{font-family:var(--dsp);font-weight:700;font-size:16px;margin-top:4px}
+.rec .rt{font-size:13.5px;color:var(--mute);margin-top:6px;padding-left:14px;border-left:2px solid var(--amber)}
+
+.gl{border-bottom:1px solid var(--wash2);padding:14px 0}
+.gl:last-child{border-bottom:0}
+.gl .t{font-weight:700;font-size:15px}
+.gl .d{font-size:14px;color:var(--mute);margin-top:4px}
+
+.cta{background:var(--ink);color:#fff;padding:50px 0}
+.cta h2{color:#fff}
+.cta p{color:#A7AEBB;max-width:70ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.ribbon{background:#08090B;color:#7C8494;padding:26px 0;font-size:13px;border-top:1px solid var(--line)}
+.ribbon b{color:#C6CBD5}
+.ribbon .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);border:1px solid #2E3038;padding:4px 10px;border-radius:2px;margin-bottom:12px}
+
+.chartwrap{border:1px solid var(--wash2);background:#fff;border-radius:3px;padding:18px;margin-top:14px}
+.hid{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:860px){
+  .cols3,.areas,.levers,.state,.mods,.feel,.gap .fix{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .walk{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .tiles{grid-template-columns:1fr}
+  .walk{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff}
+  .top,.acts,.levers,.ctl,#hero-ctl{display:none !important}
+  .sect{break-inside:auto}
+  .gap,.phase,.area{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div class="mark">
+      <svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M2 2h13l5 5v17H7l-5-5V2z" fill="none" stroke="#E89B3C" stroke-width="2"/><path d="M6 19V6l10 13V6" fill="none" stroke="#fff" stroke-width="2"/></svg>
+      <span class="wm">Nopal<i>Cyber</i></span>
+    </div>
+    <span class="sp"></span>
+    <span class="by">The Exposure Window</span>
+    <button class="btn sm" id="topstart" type="button">Start the check</button>
+  </div>
+</header>
+
+<!-- ==================== HOME ==================== -->
+<main id="home" class="dark">
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">A free check &middot; four minutes &middot; nothing to install</p>
+      <h1>What happens between your security tests</h1>
+      <p class="lede">Your last test told you the truth about the day it ran. <b>Every day since then, your environment has kept changing and nobody has measured it.</b> This check counts those days, counts what landed in them, and prices the one part of the gap you can price honestly.</p>
+
+      <div class="fig">
+        <div id="heroholder"></div>
+        <div class="ctl" id="hero-ctl">
+          <label for="herorange">Time since your last test</label>
+          <input type="range" id="herorange" min="0" max="365" step="1" value="0" aria-label="Days since your last security test">
+          <span class="pill" id="heropill"><b>0</b> days</span>
+        </div>
+        <div class="cap">
+          <div class="live" id="herolive">Drag the control, or move your cursor across the picture. Each dot is something you run or something you changed.</div>
+          <span class="note">An illustration, not your numbers.</span>
+        </div>
+      </div>
+
+      <div class="cols3">
+        <div class="card-d">
+          <h3>What it does</h3>
+          <p>Scores four things: how fresh your picture is, how much of what you run is watched, how the work gets ordered, and whether you can prove any of it when asked.</p>
+        </div>
+        <div class="card-d">
+          <h3>What you get</h3>
+          <p>A report you can forward. Every gap named in your own words, matched to the thing that closes it, sequenced into a first ninety days, with all the arithmetic printed.</p>
+        </div>
+        <div class="card-d">
+          <h3>What it is not</h3>
+          <p>Not a scan, not a penetration test, and not NopalCIQ. Those measure your environment. This measures how long you go without measuring it.</p>
+        </div>
+      </div>
+
+      <p class="trade">The trade, stated plainly. You tap through thirteen questions, adding anything you want in your own words as you go, and your numbers appear straight away with nothing gated. We ask who you are on the last screen, after the report is already built, and it only puts a name on the front page. NopalCyber gets enough to know whether the next conversation is worth either side's time.</p>
+
+      <div class="startrow">
+        <button class="btn amber" id="start" type="button">Start the check</button>
+        <span class="note">Three minutes. No scan, no access, no install. Figures are in US dollars and nothing is converted.</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ==================== QUESTIONS ==================== -->
+<main id="quiz" class="dark hid">
+  <div class="qwrap">
+    <div class="prog"><i id="progbar"></i></div>
+    <p class="qcount" id="qcount">Question 1</p>
+    <h2 class="qtitle" id="qtitle">&nbsp;</h2>
+    <p class="qhelp" id="qhelp"></p>
+    <div class="opts" id="qopts"></div>
+    <div class="fields hid" id="qfields"></div>
+    <div class="qnav">
+      <button class="btn alt sm" id="back" type="button">Back</button>
+      <span class="sp"></span>
+      <span class="note" id="qnote"></span>
+      <button class="btn sm hid" id="next" type="button">Continue</button>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== REPORT ==================== -->
+<main id="report" class="hid"></main>
+
+<script>
+"use strict";
+/* ============================================================
+   THE EXPOSURE WINDOW  ·  NopalCyber
+   Single file build. No network calls, no storage.
+   ============================================================ */
+
+var CUR = "$";
+var CFG = { live:false, email:false, org:"NopalCyber" };
+
+/* The page asks the server what is switched on before it says anything about it. */
+function loadConfig(cb){
+  try{
+    var x = new XMLHttpRequest();
+    x.open("GET", "/api/config", true);
+    x.timeout = 4000;
+    x.onreadystatechange = function(){
+      if(x.readyState !== 4) return;
+      if(x.status === 200){
+        try{ var j = JSON.parse(x.responseText); CFG.live = true; CFG.email = !!j.email; if(j.org) CFG.org = j.org; }catch(e){}
+      }
+      if(cb) cb();
+    };
+    x.ontimeout = function(){ if(cb) cb(); };
+    x.onerror = function(){ if(cb) cb(); };
+    x.send();
+  }catch(e){ if(cb) cb(); }
+}
+
+/* The seller's read, computed here and sent with the lead. */
+function fitRead(m){
+  var pts = 0, why = [];
+  if(m.gapdays !== null && m.gapdays >= 300){ pts += 2; why.push(m.gapdays + " days a year unmeasured"); }
+  else if(m.gapdays !== null && m.gapdays >= 200){ pts += 1; why.push(m.gapdays + " days a year unmeasured"); }
+  if(m.weak && m.weak.score < 4){ pts += 2; why.push("weakest area " + m.weak.nm + " at " + one(m.weak.score)); }
+  else if(m.weak && m.weak.score < 6){ pts += 1; why.push("weakest area " + m.weak.nm + " at " + one(m.weak.score)); }
+  if(m.gaps.length >= 5){ pts += 2; why.push(m.gaps.length + " gaps"); }
+  else if(m.gaps.length >= 3){ pts += 1; why.push(m.gaps.length + " gaps"); }
+  if(m.noiseHours >= 400){ pts += 2; why.push(num(m.noiseHours) + " triage hours a year ending in nothing"); }
+  else if(m.noiseHours >= 200){ pts += 1; why.push(num(m.noiseHours) + " triage hours a year ending in nothing"); }
+  if(m.ctr === "year"){ pts += 2; why.push("incumbent contract up inside the year"); }
+  if(m.stack === "none"){ pts += 1; why.push("nothing formal in place yet"); }
+  if(m.stack === "prov"){ pts += 1; why.push("already buying this from somebody"); }
+  if(m.unknowns.length >= 3){ pts += 1; why.push(m.unknowns.length + " answers nobody knew"); }
+  if(m.ai === "ship"){ pts += 1; why.push("named untested AI as the likely source"); }
+
+  var tier = pts >= 9 ? "PRIORITY" : (pts >= 6 ? "CORE" : (pts >= 3 ? "POSSIBLE" : "WATCH"));
+  var motion;
+  if(m.stack === "prov" && m.ctr === "year") motion = "Parallel run timed at the renewal. Do not argue for a switch.";
+  else if(m.stack === "prov") motion = "Parallel run on findings only. The renewal is more than a year out, so this is a relationship play.";
+  else if(m.stack === "none") motion = "Start with the assessment, not the platform. They do not need the full stack yet.";
+  else if(m.weak && m.weak.k === "order") motion = "Lead with the noise. MXDR and CIQ against the triage hours.";
+  else if(m.weak && m.weak.k === "cover") motion = "Lead with the hours nobody covers. SOCaaS first.";
+  else if(m.weak && m.weak.k === "proof") motion = "Lead with the deals waiting on questionnaires. GRC and NopalGO.";
+  else motion = "Lead with the window between tests. ASM first.";
+  if(!m.weak) motion = "Nothing scored. The call is a discovery call, not a proposal.";
+  return { points:pts, tier:tier, motion:motion, why:why };
+}
+
+function sendLead(m){
+  if(!CFG.live) return;
+  try{
+    var payload = {
+      first:m.name, last:m.last, email:m.email, company:m.co,
+      seat:m.lane.seat, stack:m.stack, contract:m.ctr,
+      verdict: m.weak ? m.band.nm : "Not scored",
+      weakest: m.weak ? m.weak.nm : null,
+      weakest_score: m.weak ? Number(one(m.weak.score)) : null,
+      areas: m.areas.map(function(a){ return { area:a.nm, score:a.score }; }),
+      days_unmeasured: m.gapdays, changes_in_window: m.changes,
+      triage_hours: Math.round(m.noiseHours), triage_cost: Math.round(m.cost),
+      gaps: m.gaps.map(function(g){ return { area:g.area.nm, answer:g.row.a, score:g.row.s }; }),
+      unknowns: m.unknowns.map(function(u){ return u.row.q; }),
+      quotes: m.voices,
+      goal: m.goal.t, risk_read: m.worry,
+      fit: fitRead(m)
+    };
+    var x = new XMLHttpRequest();
+    x.open("POST", "/api/lead", true);
+    x.setRequestHeader("Content-Type", "application/json");
+    x.send(JSON.stringify(payload));
+  }catch(e){}
+}
+
+var LANES = {
+  it:  { nm:"IT covers security alongside everything else", seat:"IT team carrying security", who:"an IT team carrying security on top of everything else",
+         plural:"your IT team", note:"You told us security sits with the people who also run the rest of IT." },
+  sec: { nm:"We have our own security team", seat:"in house security team", who:"a security team of your own",
+         plural:"your security team", note:"You told us you have security people of your own." },
+  msp: { nm:"An outside provider covers monitoring or testing", seat:"working with an outside provider", who:"a company already paying an outside provider",
+         plural:"your provider and your own team", note:"You told us an outside provider already covers part of this." }
+};
+
+var AREAS = [
+  { k:"fresh", nm:"Freshness", tag:"Whether your picture of the environment is current, or a photograph of an older one.",
+    low:"the newest measurement you have is a report from last year.",
+    high:"the measurement never stops, so what you know is what is true today." },
+  { k:"cover", nm:"Coverage", tag:"Whether everything you run is being watched, and whether anyone is watching at night.",
+    low:"parts of what you run are not feeding anything, and nobody is on after six.",
+    high:"everything reports in, and a staffed desk is on it every hour of the year." },
+  { k:"order", nm:"Order of work", tag:"Whether the work gets done in the order that matters, or in the order it arrived.",
+    low:"the team works whichever alert shouted loudest, and most of them turn out to be nothing.",
+    high:"work is ordered by what the affected system does for the business, and the queue is mostly real." },
+  { k:"proof", nm:"Proof", tag:"Whether you can show your position when somebody asks, without building it from scratch.",
+    low:"proving anything means a week of screenshots and a spreadsheet.",
+    high:"one screen answers it, and it is current enough to send as it is." }
+];
+
+var MODULES = {
+  vapt:{n:"VAPT", d:"Penetration testing and vulnerability assessment. People trying to get in on purpose, and a written account of how far they got."},
+  asm:{n:"ASM", d:"Attack surface management. A running list of everything of yours facing the internet, including the parts nobody told you about."},
+  mxdr:{n:"MXDR", d:"Managed detection and response across endpoints, cloud and identity, with someone watching and acting rather than logging."},
+  soc:{n:"SOCaaS", d:"A staffed security operations desk around the clock, without you hiring and rostering one."},
+  grc:{n:"GRC", d:"Governance, risk and compliance. The frameworks, the evidence, and the answers auditors keep asking for."},
+  vciso:{n:"vCISO", d:"A senior security leader part time, to own the plan and speak to your board in their language."},
+  n360:{n:"Nopal 360\u00B0", d:"Offence and defence in one place, so the picture is not split across six tools that do not talk to each other."},
+  ciq:{n:"NopalCIQ", d:"A patented score that turns technical findings into one number about business risk, so the ordering stops being a matter of opinion."},
+  go:{n:"NopalGO", d:"The same picture on a phone. The answer stops depending on somebody being at their desk."},
+  disc:{n:"NopalDiscovery", d:"A written report of what an outsider can see about you today, with the threat intelligence behind it."},
+  hunt:{n:"Threat hunting and advisory", d:"Going looking for what has not alerted yet, plus advice from people who have handled the real thing."}
+};
+
+var BANDS = [
+  { min:8,  nm:"Knowing you're secure",  r:"8 or above",
+    mean:"The measurement never stops, and the work is ordered by what the business would actually lose.",
+    who:"Rare. Continuous testing, a desk that is staffed at night, and one ranked list everybody works from." },
+  { min:6,  nm:"Watched most of the time", r:"6 to 8",
+    mean:"Broadly covered, with a small number of known gaps that people quietly work around.",
+    who:"Teams with real tooling in place, where the remaining gaps are the ones nobody owns." },
+  { min:4,  nm:"Secure on test day",     r:"4 to 6",
+    mean:"The picture was true on the day it was taken, and the environment has moved since without anyone measuring it.",
+    who:"Most companies with a yearly or half yearly test and cover during working hours only." },
+  { min:0,  nm:"Hoping you're secure",   r:"under 4",
+    mean:"You are relying on nothing having happened, because nothing in place would tell you if it had.",
+    who:"Usually a team carrying security on top of another job, with one test a year and no night cover." }
+];
+
+var GOALS = {
+  find: { t:"Find the problems before somebody outside does", area:"fresh" },
+  noise:{ t:"Cut the noise my team works through",           area:"order" },
+  cover:{ t:"Cover everything we run, not just the easy parts", area:"cover" },
+  prove:{ t:"Be able to answer the risk question when it is asked", area:"proof" },
+  none: { t:"Not decided yet", area:null }
+};
+
+/* ---------- questions ----------
+   type: fields | opt | text
+   scored questions carry area + per question fix data (keyed to the answer, never to the area) */
+var QS = [
+  { id:"lane", own:true, type:"opt", q:"Which of these is closest to how security is covered today?",
+    help:"It sets the lens the whole report is written for. It changes the questions and the language, not the scoring.",
+    opts:[
+      {t:"Our IT team covers it alongside everything else", v:"it", stack:"own", ctr:"none"},
+      {t:"We have our own security team", v:"sec", stack:"own", ctr:"none"},
+      {t:"An outside provider covers it, and the contract is up within the year", v:"msp", stack:"prov", ctr:"year"},
+      {t:"An outside provider covers it, with longer than a year to run", v:"msp", stack:"prov", ctr:"far"},
+      {t:"Nothing formal yet", v:"it", stack:"none", ctr:"none"}
+    ]},
+
+  { id:"t1", own:true, type:"opt", area:"fresh", q:"How often is your environment actually tested from the outside?",
+    help:"Testing means somebody looking for a way in, not a vulnerability scan running on a schedule.",
+    opts:[
+      {t:"Once a year, or less often than that", s:2.0, gapdays:335},
+      {t:"About twice a year", s:4.0, gapdays:304},
+      {t:"Every quarter", s:6.5, gapdays:244},
+      {t:"Continuously, it never really stops", s:9.5, gapdays:0},
+      {t:"Not sure, and that is the honest answer", unk:true}
+    ],
+    fix:{ work:"Stop the picture going stale between tests", mods:["asm","n360"],
+      hurts:"A test is a photograph. It is accurate on the day and starts ageing the following morning, and everything you ship afterwards lands in a picture nobody has looked at.",
+      closes:"A surface that is watched continuously replaces the photograph with something that is true today, so the gap between tests stops existing rather than getting shorter.",
+      good:"The newest thing you know about your own environment is from this week, not from last quarter." }},
+
+  { id:"t2", own:true, type:"opt", area:"fresh", q:"When something new appears on the internet with your name on it, how do you find out?",
+    help:"A forgotten test server, a new subdomain, a service somebody stood up in a hurry.",
+    opts:[
+      {t:"Usually somebody outside tells us", s:2.0},
+      {t:"At the next scheduled test", s:4.0},
+      {t:"Within a few days, from our own tooling", s:7.0},
+      {t:"Within hours, automatically", s:9.5},
+      {t:"Not sure, and that is the honest answer", unk:true}
+    ],
+    fix:{ work:"Know about a new exposure before anybody outside does", mods:["asm","disc"],
+      hurts:"The things that get attacked are usually the things nobody remembered owning. If the first person to notice is outside your company, they choose what happens next.",
+      closes:"A running inventory of what faces the internet turns a discovery into a notification, and it covers the assets nobody put on the list.",
+      good:"New things appear on your own list before they appear on anybody else's." }},
+
+  { id:"c1", own:true, type:"opt", area:"cover", q:"Outside normal working hours, who is watching?",
+    help:"Attacks are timed for the hours when the answer to this question is nobody.",
+    opts:[
+      {t:"Nobody, until somebody starts in the morning", s:2.0},
+      {t:"Somebody on call, checking a phone", s:4.5},
+      {t:"A rota that covers most of it, but not a full desk", s:6.5},
+      {t:"A staffed desk, every hour, every day", s:9.5},
+      {t:"Not sure, and that is the honest answer", unk:true}
+    ],
+    fix:{ work:"Put somebody on the desk for the hours you are not there", mods:["soc","mxdr"],
+      hurts:"An alert at two in the morning is only an alert if somebody reads it. Otherwise it is a record, written afterwards, of how long you had and did not use.",
+      closes:"A staffed desk turns the overnight hours from a gap into cover, and it does it without you hiring and rostering three shifts.",
+      good:"Something that starts at two in the morning is handled at two in the morning." }},
+
+  { id:"c2", own:true, type:"opt", area:"cover", q:"How much of what you run is actually feeding your monitoring?",
+    help:"Cloud, endpoints, applications and APIs, identity, anything still on your own hardware.",
+    opts:[
+      {t:"Endpoints, mostly", s:3.0},
+      {t:"Endpoints and some of the cloud", s:4.5},
+      {t:"Most of it, with gaps we know about", s:6.5},
+      {t:"All of it, and we could show you", s:9.5},
+      {t:"Not sure, and that is the honest answer", unk:true}
+    ],
+    fix:{ work:"Get everything you run into one view", mods:["n360","mxdr"],
+      hurts:"Whatever is not sending anything cannot alert on anything. The gap is invisible from the inside, because a quiet source and a healthy one look identical on a dashboard.",
+      closes:"One view across offence and defence covers the parts that currently report to nothing, and makes the remaining gaps visible instead of assumed.",
+      good:"Every part of what you run is either covered or on a list of things that are not, with a name against it." }},
+
+  { id:"p1", own:true, type:"opt", area:"order", q:"How does your team decide which alert to work on first?",
+    help:"Not the policy. What actually happens on a busy Tuesday.",
+    opts:[
+      {t:"Whatever is loudest, or whoever asked most recently", s:2.0},
+      {t:"The severity rating the tool gives it", s:4.0},
+      {t:"Severity, adjusted by hand for the systems that matter", s:6.5},
+      {t:"By what the affected system does for the business, automatically", s:9.5},
+      {t:"Not sure, and that is the honest answer", unk:true}
+    ],
+    fix:{ work:"Order the work by what the system does for the business", mods:["ciq","n360"],
+      hurts:"A tool's severity rating knows the flaw and knows nothing about you. Worked in that order, a critical rating on a test box outranks a moderate one on the system that takes the money.",
+      closes:"A score built on business impact puts the queue in the order you would choose yourself, every time, without anybody having to argue for it.",
+      good:"The first thing worked each morning is the thing that would cost the most if it went wrong." }},
+
+  { id:"p2", own:true, type:"opt", area:"order", q:"Of the alerts your team works through, how many turn out to need action?",
+    help:"It is also the second of the two figures behind the money in this report.",
+    opts:[
+      {t:"Very few, most of it turns out to be nothing", s:2.5, noise:0.75},
+      {t:"Fewer than half", s:4.5, noise:0.60},
+      {t:"About half", s:6.5, noise:0.50},
+      {t:"Most of them", s:9.0, noise:0.30},
+      {t:"Nobody has ever counted", unk:true}
+    ],
+    fix:{ work:"Take the noise out before it reaches a person", mods:["mxdr","soc"],
+      hurts:"Noise is not just wasted time. A team that has closed forty harmless alerts by lunchtime is a team that closes the forty first quickly, and that is the one the attacker sent.",
+      closes:"Detection tuned and triaged before it reaches your queue means the alerts your people see are the ones worth their attention.",
+      good:"Your team opens an alert expecting it to be real, and is usually right." }},
+
+  { id:"r1", own:true, type:"opt", area:"proof", q:"A customer or an auditor asks you to show your current security position. What happens?",
+    help:"The security questionnaire, the annual review, the enterprise deal that stalls on a form.",
+    opts:[
+      {t:"We build the answer from scratch, every time", s:2.0},
+      {t:"We pull it together from several tools over a few days", s:4.0},
+      {t:"Mostly ready, with some manual work first", s:6.5},
+      {t:"One screen, sent as it is", s:9.5},
+      {t:"Not sure, it has not come up yet", unk:true}
+    ],
+    fix:{ work:"Make the answer a screen rather than a project", mods:["go","grc"],
+      hurts:"Every questionnaire answered by hand is a deal held up and a week of somebody senior. It also means the answer is only true on the day it was assembled.",
+      closes:"A live view plus the compliance evidence in one place turns a week of assembly into something you forward, and it is current when you send it.",
+      good:"The question gets answered the same day it is asked, from something already on screen." }},
+
+  { id:"r2", own:true, type:"opt", area:"proof", q:"Can you say today which of your open issues would actually hurt the business?",
+    help:"Not how many issues are open. Which ones matter, and in what order.",
+    opts:[
+      {t:"No. We have a list of issues, not a list of risks", s:2.0},
+      {t:"Roughly, if somebody sits down with it for an afternoon", s:4.5},
+      {t:"Yes, for the systems we already know matter most", s:6.5},
+      {t:"Yes, ranked, and it updates itself", s:9.5},
+      {t:"Not sure, and that is the honest answer", unk:true}
+    ],
+    fix:{ work:"Turn a list of issues into a ranked list of risks", mods:["ciq","vciso"],
+      hurts:"A list of findings with no business meaning cannot be prioritised or funded. It is why security budgets get argued in the language of fear rather than the language of the business.",
+      closes:"A risk score in business terms, with somebody senior to put it in front of your board, turns the list into a decision the board can actually take.",
+      good:"You can name your top five risks in business terms without opening a tool." }},
+
+  { id:"chg", own:true, type:"opt", q:"How often does something change in what you run?",
+    help:"A release, a new service, a new integration, somebody joining with access. This sets how much lands in the gap between tests.",
+    opts:[
+      {t:"Something changes most days", perweek:10},
+      {t:"Most weeks", perweek:3},
+      {t:"Roughly monthly", perweek:0.7},
+      {t:"Rarely, the environment is fairly static", perweek:0.2},
+      {t:"Nobody tracks that", unk:true}
+    ]},
+
+  { id:"hrs", own:true, type:"opt", q:"How many hours a week does your team spend working through alerts?",
+    help:"Across everybody who touches them. It is one of the two figures behind the money in this report.",
+    opts:[
+      {t:"Under 5 hours", hrs:3},
+      {t:"5 to 15 hours", hrs:10},
+      {t:"15 to 30 hours", hrs:22},
+      {t:"More than 30 hours", hrs:40},
+      {t:"Nobody has ever counted", unk:true}
+    ]},
+
+  { id:"goal", own:true, type:"opt", q:"What one outcome do you most want in the next twelve months?",
+    help:"Everything in the report gets filtered through this, and it is the one thing that can change the order of the plan.",
+    opts:[
+      {t:GOALS.find.t,  v:"find"},
+      {t:GOALS.noise.t, v:"noise"},
+      {t:GOALS.cover.t, v:"cover"},
+      {t:GOALS.prove.t, v:"prove"},
+      {t:"Not decided yet", v:"none"}
+    ]},
+
+  { id:"worry", own:true, type:"opt", q:"If something went wrong next month, where do you think it would come from?",
+    help:"Your own read. It is quoted in the report and it never changes a score.",
+    ownph:"Say it in your own words if none of these is quite it.",
+    opts:[
+      {t:"Something unpatched, or something we do not know we are running", v:"unknown"},
+      {t:"Somebody clicking something they should not have", v:"people"},
+      {t:"A supplier, a tool or an integration we do not control", v:"supply"},
+      {t:"Something we have built with AI that nobody has tested", v:"ai"},
+      {t:"Honestly, we would not know where to look first", v:"blind"}
+    ]},
+
+  { id:"who", type:"fields", q:"Last one. Who is this report for?",
+    help:"Your report is already built and it opens on the next screen either way. This puts your name on the front page so it still makes sense when somebody forwards it, and the email is only used if you press Email me this report at the end.",
+    fields:[
+      {k:"name",l:"First name",ph:"Will"},
+      {k:"last",l:"Last name",ph:"Alt"},
+      {k:"email",l:"Work email",ph:"will@nopalcyber.com"},
+      {k:"co",l:"Company",ph:"NopalCyber"}
+    ] }
+];
+
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   Engine: hero, quiz flow, scoring
+   ============================================================ */
+var S = { i:0, ans:{}, lev:{} };
+var $ = function(id){ return document.getElementById(id); };
+function el(t,c,h){ var e=document.createElement(t); if(c)e.className=c; if(h!==undefined)e.innerHTML=h; return e; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function money(n){ return CUR + Math.round(n).toLocaleString("en-US"); }
+function num(n){ return Math.round(n).toLocaleString("en-US"); }
+function one(n){ return (Math.round(n*10)/10).toFixed(1); }
+
+/* ---------------- hero ---------------- */
+var HERO_COLS = 58, HERO_ROWS = 11, HERO_DOTS = [];
+function heroX(days){ return 40 + (1 - days/365) * 820; }
+function buildHero(){
+  var s = ['<svg id="herosvg" viewBox="0 0 900 380" role="img" aria-label="A field of dots showing how much of your environment has changed since your last test" style="display:block;width:100%;height:auto">'];
+  s.push('<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C0E12"/><stop offset="1" stop-color="#070809"/></linearGradient></defs>');
+  s.push('<rect x="0" y="0" width="900" height="380" fill="url(#fade)"/>');
+  s.push('<rect id="window" x="40" y="46" width="0" height="268" fill="#E89B3C" opacity="0.06"/>');
+  HERO_DOTS = [];
+  for(var r=0;r<HERO_ROWS;r++){
+    var y = 70 + Math.pow(r/(HERO_ROWS-1),1.35) * 230;
+    var rad = 1.4 + (r/(HERO_ROWS-1))*2.6;
+    for(var c=0;c<HERO_COLS;c++){
+      var x = 40 + c*(820/(HERO_COLS-1));
+      var j = Math.sin(c*1.7 + r*2.3)*4.5;
+      HERO_DOTS.push({x:x, y:y+j, r:rad, i:HERO_DOTS.length});
+      s.push('<circle class="hdot" data-x="'+x.toFixed(1)+'" cx="'+x.toFixed(1)+'" cy="'+(y+j).toFixed(1)+'" r="'+rad.toFixed(1)+'" fill="#E89B3C"/>');
+    }
+  }
+  s.push('<line id="hline" x1="860" y1="34" x2="860" y2="326" stroke="#FFFFFF" stroke-width="2"/>');
+  s.push('<circle id="hknob" cx="860" cy="34" r="5" fill="#FFFFFF"/>');
+  s.push('<text id="hlab" x="852" y="24" fill="#FFFFFF" font-size="11" font-family="monospace" letter-spacing="2" text-anchor="end">YOUR LAST TEST</text>');
+  s.push('<line x1="878" y1="34" x2="878" y2="326" stroke="#3B6EF0" stroke-width="1" stroke-dasharray="3 4"/>');
+  s.push('<text x="874" y="346" fill="#3B6EF0" font-size="11" font-family="monospace" letter-spacing="2" text-anchor="end">TODAY</text>');
+  s.push('<text id="hcount" x="40" y="360" fill="#7C8494" font-size="11" font-family="monospace" letter-spacing="2">MEASURED WHEN THE TEST RAN</text>');
+  s.push('<text id="hcount2" x="860" y="360" fill="#7C8494" font-size="11" font-family="monospace" letter-spacing="2" text-anchor="end">NOT MEASURED SINCE</text>');
+  s.push('</svg>');
+  return s.join("");
+}
+function setHero(days){
+  days = Math.max(0, Math.min(365, Math.round(days)));
+  var mx = heroX(days);
+  var svg = $("herosvg"); if(!svg) return;
+  var dots = svg.getElementsByClassName("hdot");
+  for(var i=0;i<dots.length;i++){
+    var dx = parseFloat(dots[i].getAttribute("data-x"));
+    if(dx <= mx){ dots[i].setAttribute("fill","#E89B3C"); dots[i].setAttribute("stroke","none"); dots[i].setAttribute("opacity","0.9"); }
+    else { dots[i].setAttribute("fill","none"); dots[i].setAttribute("stroke","#5A6270"); dots[i].setAttribute("stroke-width","1"); dots[i].setAttribute("opacity","0.9"); }
+  }
+  $("hline").setAttribute("x1",mx); $("hline").setAttribute("x2",mx);
+  $("hknob").setAttribute("cx",mx);
+  var lab = $("hlab");
+  if(mx < 200){ lab.setAttribute("x", mx+8); lab.setAttribute("text-anchor","start"); }
+  else { lab.setAttribute("x", mx-8); lab.setAttribute("text-anchor","end"); }
+  $("window").setAttribute("x", mx); $("window").setAttribute("width", Math.max(0, 878-mx));
+  var changes = Math.round(days/7*3);
+  $("heropill").innerHTML = "<b>"+num(days)+"</b> days";
+  var live = $("herolive");
+  if(days === 0){
+    live.innerHTML = "Your last test finished today, so every dot is measured. Drag the control forward and watch what the picture stops covering.";
+  } else {
+    live.innerHTML = "Your last test covered the environment as it stood <b>"+num(days)+" days ago</b>. Since then roughly <b>"+num(changes)+" changes</b> have landed in a picture nobody has looked at.";
+  }
+  var c2 = $("hcount2");
+  if(c2) c2.textContent = days === 0 ? "NOTHING UNMEASURED YET" : ("NOT MEASURED SINCE \u00B7 " + num(days) + " DAYS \u00B7 ~" + num(changes) + " CHANGES");
+  var c1 = $("hcount");
+  if(c1) c1.textContent = days > 300 ? "MEASURED" : "MEASURED WHEN THE TEST RAN";
+  var rng = $("herorange"); if(rng && rng.value != days) rng.value = days;
+}
+function initHero(){
+  $("heroholder").innerHTML = buildHero();
+  var svg = $("herosvg");
+  setHero(0);
+  $("herorange").addEventListener("input", function(){ setHero(this.value); });
+  svg.addEventListener("mousemove", function(e){
+    var b = svg.getBoundingClientRect();
+    var x = (e.clientX - b.left) / b.width * 900;
+    var d = (1 - (x - 40)/820) * 365;
+    setHero(Math.max(0, Math.min(365, d)));
+  });
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){ setHero(214); return; }
+  var t0 = null, dur = 1500;
+  function step(ts){
+    if(!t0) t0 = ts;
+    var p = Math.min(1, (ts-t0)/dur);
+    setHero(214 * (1 - Math.pow(1-p,3)));
+    if(p < 1) requestAnimationFrame(step);
+  }
+  if(window.requestAnimationFrame) requestAnimationFrame(step); else setHero(214);
+}
+
+/* ---------------- quiz ---------------- */
+function show(which){
+  ["home","quiz","report"].forEach(function(k){ $(k).className = $(k).className.replace(/ ?hid/,""); if(k!==which) $(k).className += " hid"; });
+  window.scrollTo(0,0);
+}
+function startQuiz(){ S.i = 0; show("quiz"); renderQ(); }
+
+function renderQ(){
+  var q = QS[S.i];
+  $("progbar").style.width = Math.round(S.i/QS.length*100) + "%";
+  $("qcount").textContent = "Question " + (S.i+1) + " of " + QS.length;
+  $("qtitle").textContent = q.q;
+  $("qhelp").textContent = q.help || "";
+  var opts = $("qopts"), fl = $("qfields");
+  opts.innerHTML = ""; fl.innerHTML = "";
+  $("back").className = "btn alt sm" + (S.i===0 ? " hid" : "");
+  $("next").className = "btn sm hid";
+  $("qnote").textContent = "";
+
+  if(q.type === "opt"){
+    fl.className = "fields hid";
+    q.opts.forEach(function(o, ix){
+      var b = el("button","opt");
+      b.type = "button";
+      b.innerHTML = '<span class="k">'+String.fromCharCode(65+ix)+'</span><span>'+esc(o.t)+'</span>';
+      if(S.ans[q.id] && S.ans[q.id].t === o.t) b.className += " on";
+      b.addEventListener("click", function(){
+        var ow = $("f_own");
+        S.ans[q.id] = { t:o.t, s:o.s, v:o.v, noise:o.noise, gapdays:o.gapdays, perweek:o.perweek, hrs:o.hrs, rate:o.rate, unk:!!o.unk, own:(ow ? ow.value.trim() : "") };
+        advance();
+      });
+      opts.appendChild(b);
+    });
+    if(q.own){
+      fl.className = "fields";
+      var ow2 = el("div");
+      ow2.innerHTML = '<label class="own-lab" for="f_own">Anything to add, in your own words? Optional</label><input class="tin" id="f_own" type="text" placeholder="'+esc(q.ownph || "Quoted in your report, word for word. It never changes a score.")+'" value="'+esc((S.ans[q.id]&&S.ans[q.id].own)||"")+'">';
+      fl.appendChild(ow2);
+      $("qnote").textContent = "Tap an answer when you are ready. Anything you type is carried with it.";
+    }
+  } else if(q.type === "fields"){
+    fl.className = "fields";
+    q.fields.forEach(function(f){
+      var w = el("div");
+      w.innerHTML = '<label for="f_'+f.k+'">'+esc(f.l)+'</label><input class="tin" id="f_'+f.k+'" type="text" placeholder="'+esc(f.ph)+'" value="'+esc((S.ans[q.id]&&S.ans[q.id][f.k])||"")+'">';
+      fl.appendChild(w);
+    });
+    $("next").className = "btn sm";
+    $("next").textContent = (S.i === QS.length - 1) ? "See my report" : "Continue";
+  } else {
+    fl.className = "fields";
+    var w2 = el("div");
+    w2.innerHTML = '<label for="f_txt">Your answer</label><input class="tin" id="f_txt" type="text" placeholder="'+esc(q.ph||"")+'" value="'+esc((S.ans[q.id]&&S.ans[q.id].t)||"")+'">';
+    fl.appendChild(w2);
+    $("next").className = "btn sm";
+    $("next").textContent = (S.i === QS.length - 1) ? "See my report" : "Continue";
+    $("qnote").textContent = "Optional.";
+  }
+}
+function advance(){
+  var q = QS[S.i];
+  if(q.type === "fields"){
+    var o = {};
+    q.fields.forEach(function(f){ var n = $("f_"+f.k); o[f.k] = n ? n.value.trim() : ""; });
+    S.ans[q.id] = o;
+  } else if(q.type === "text"){
+    var n2 = $("f_txt"); S.ans[q.id] = { t: n2 ? n2.value.trim() : "" };
+  }
+  if(S.i < QS.length - 1){ S.i++; renderQ(); window.scrollTo(0,0); }
+  else { buildReport(); }
+}
+
+/* ---------------- scoring ---------------- */
+function pick(id){ return S.ans[id] || {}; }
+function bandFor(v){ for(var i=0;i<BANDS.length;i++){ if(v >= BANDS[i].min) return BANDS[i]; } return BANDS[BANDS.length-1]; }
+
+function compute(){
+  var m = {};
+  var w = pick("who");
+  m.name = (w.name || "").trim() || "you";
+  m.last = (w.last || "").trim();
+  m.full = ((w.name || "").trim() + " " + m.last).trim() || "you";
+  m.email = (w.email || "").trim();
+  m.co = (w.co || "").trim() || "your company";
+  m.lane = LANES[pick("lane").v || "it"];
+  m.laneKey = pick("lane").v || "it";
+  m.worry = (pick("worry").t || "").trim();
+  m.worryOwn = (pick("worry").own || "").trim();
+  m.voices = [];
+  QS.forEach(function(q){
+    if(!q.own) return;
+    var an = pick(q.id);
+    if(an && an.own) m.voices.push({ q:q.q, t:an.own });
+  });
+
+  /* areas from scored answers */
+  m.areas = AREAS.map(function(a){
+    var qs = QS.filter(function(q){ return q.area === a.k; });
+    var rows = qs.map(function(q){
+      var an = pick(q.id);
+      return { id:q.id, q:q.q, a:an.t || "", own:(an.own || ""), s:(an.s !== undefined ? an.s : null), fix:q.fix };
+    });
+    var known = rows.filter(function(r){ return r.s !== null; });
+    var avg = known.length ? known.reduce(function(t,r){ return t + r.s; }, 0) / known.length : null;
+    return { k:a.k, nm:a.nm, tag:a.tag, low:a.low, high:a.high, rows:rows, known:known.length, score:avg };
+  });
+  m.byKey = {}; m.areas.forEach(function(a){ m.byKey[a.k] = a; });
+  m.scored = m.areas.filter(function(a){ return a.score !== null; });
+  m.weak = m.scored.length ? m.scored.slice().sort(function(x,y){ return x.score - y.score; })[0] : null;
+  m.band = m.weak ? bandFor(m.weak.score) : null;
+  m.bandIx = m.band ? BANDS.indexOf(m.band) : -1;
+  m.nextBand = m.bandIx > 0 ? BANDS[m.bandIx-1] : null;
+  m.overall = m.scored.length ? m.scored.reduce(function(t,a){ return t + a.score; }, 0) / m.scored.length : null;
+  m.ref = 6.0;
+  m.unknowns = [];
+  m.areas.forEach(function(a){ a.rows.forEach(function(r){ if(r.s === null) m.unknowns.push({ area:a, row:r }); }); });
+
+  /* gaps: every scored answer under 6.5, worst first */
+  m.gaps = [];
+  m.areas.forEach(function(a){
+    a.rows.forEach(function(r){ if(r.s !== null && r.s < 6.5) m.gaps.push({ area:a, row:r }); });
+  });
+  m.gaps.sort(function(x,y){ return x.row.s - y.row.s; });
+
+  /* the window: counted, never priced */
+  var t1 = pick("t1");
+  m.gapdays = t1.gapdays !== undefined ? t1.gapdays : null;
+  m.cadence = t1.t || "";
+  m.perweek = pick("chg").perweek !== undefined ? pick("chg").perweek : null;
+  m.chgLabel = pick("chg").t || "";
+
+  /* the cost: three figures the reader supplied */
+  m.hrsAssumed = pick("hrs").hrs === undefined;
+  m.hrs = m.hrsAssumed ? 10 : pick("hrs").hrs;
+  m.noiseAssumed = pick("p2").noise === undefined;
+  m.noise = m.noiseAssumed ? 0.6 : pick("p2").noise;
+  m.rate = 95;
+  m.hrsLabel = pick("hrs").t || "";
+  m.noiseLabel = pick("p2").t || "";
+  m.recov = 0.30;
+
+  m.stack = pick("lane").stack || "own";
+  m.ctr = pick("lane").ctr || "none";
+  m.ai = (pick("worry").v === "ai") ? "ship" : "none";
+  m.goalKey = pick("goal").v || "find";
+  m.goal = GOALS[m.goalKey];
+
+  /* order: area holding the worst single answer, with one stated goal exception */
+  function worstOf(a){
+    var k = a.rows.filter(function(r){ return r.s !== null; });
+    return k.length ? Math.min.apply(null, k.map(function(r){ return r.s; })) : 99;
+  }
+  var order = m.areas.slice().sort(function(x,y){ return worstOf(x) - worstOf(y); });
+  m.goalArea = m.goal.area ? m.byKey[m.goal.area] : null;
+  var goalWorst = (m.goalArea && m.goalArea.known) ? Math.min.apply(null, m.goalArea.rows.filter(function(r){return r.s!==null;}).map(function(r){return r.s;})) : 99;
+  m.promoted = false; m.promoBlocked = false;
+  if(m.goalArea && goalWorst < 6.5){
+    if(order[0].k !== m.goalArea.k){
+      order = [m.goalArea].concat(order.filter(function(a){ return a.k !== m.goalArea.k; }));
+      m.promoted = true;
+    }
+  } else if(m.goalArea) { m.promoBlocked = true; }
+  m.order = order;
+  m.moves = order.filter(function(a){ return a.rows.some(function(r){ return r.s !== null && r.s < 6.5; }); }).map(function(a){
+    var worst = a.rows.filter(function(r){ return r.s !== null; }).sort(function(x,y){ return x.s - y.s; })[0];
+    return { area:a, row:worst, work:worst.fix.work, mods:worst.fix.mods, closes:worst.fix.closes };
+  });
+  m.painkiller = m.weak ? m.weak.score <= 5 : false;
+  return m;
+}
+
+function recalc(m){
+  m.hoursYear = m.hrs * 52;
+  m.noiseHours = m.hoursYear * m.noise;
+  m.cost = m.noiseHours * m.rate;
+  m.monthly = m.cost / 12;
+  m.changes = (m.perweek !== null && m.gapdays !== null) ? Math.round(m.perweek * m.gapdays / 7) : null;
+  m.saved90 = m.cost * m.recov;
+  m.left90 = m.cost - m.saved90;
+  return m;
+}
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   Report: head, walkthrough, Part 1, Part 2
+   ============================================================ */
+function sp(c,v){ return '<span class="'+c+'">'+v+'</span>'; }
+function pct(x){ return Math.round(x*100) + "%"; }
+
+function headHTML(m){
+  var d = new Date();
+  var when = d.getDate() + " " + ["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()] + " " + d.getFullYear();
+  var h = [];
+  h.push('<div class="rhead"><div class="rwrap">');
+  h.push('<p class="eyebrow">NopalCyber &middot; a free check</p>');
+  h.push('<h1>The Exposure Window</h1>');
+  h.push('<p class="sub">What happens between your security tests</p>');
+  h.push('<p class="cli">Prepared for '+esc(m.full)+' at '+esc(m.co)+' &nbsp;&middot;&nbsp; '+esc(m.lane.seat)+' &nbsp;&middot;&nbsp; '+when+'</p>');
+  if(!m.weak){
+    h.push('<div class="scorebig"><span class="n">Not scored</span></div>');
+    h.push('<p class="lede" style="color:#B9BFCB">You answered not sure to every scored question, so this report has nothing to score and is not going to invent a verdict. That is a real answer and it is worth writing down: nobody at '+esc(m.co)+' can currently say what is being watched or how fresh the picture is. Everything below still stands, because it runs on what you did tell us.</p>');
+    return h.join("") + walkHTML(m);
+  }
+  h.push('<div class="scorebig"><span class="n">'+one(m.weak.score)+'</span><span class="of">of 10 &middot; your weakest of '+(m.scored.length===4?"four":m.scored.length+" scored")+' areas</span></div>');
+  h.push('<div class="vname">'+esc(m.band.nm)+'</div>');
+  h.push('<p class="lede" style="color:#B9BFCB">'+esc(m.band.mean)+' Your weakest area is '+esc(m.weak.nm)+' at '+one(m.weak.score)+' of 10, and the verdict follows that number rather than the average, because the whole of your security runs at the speed of the part nobody is covering.</p>');
+
+  h.push('<div class="strip">');
+  BANDS.forEach(function(b){
+    var here = (b === m.band);
+    h.push('<div class="sb'+(here?" here":"")+'">');
+    h.push('<div class="r">'+(here ? "You are here &middot; "+one(m.weak.score) : b.r.charAt(0).toUpperCase()+b.r.slice(1))+'</div>');
+    h.push('<div class="n">'+esc(b.nm)+'</div>');
+    h.push('<div class="m">'+esc(b.mean)+'</div>');
+    h.push('</div>');
+  });
+  h.push('</div>');
+  h.push('<p class="note" style="color:#7C8494;margin-top:12px;max-width:78ch">All four bands are shown, each with what it means rather than only its range, and your place is marked. Set by your weakest area, never by your average. The fuller version, with who sits in each band and how far you are from the next one up, is inside Part 1.</p>');
+  return h.join("") + walkHTML(m);
+}
+
+function walkHTML(m){
+  var h = [];
+  h.push('<h3 class="blk" style="color:#8A91A0">A 14 minute walkthrough</h3>');
+  h.push('<p class="note" style="color:#8A91A0;max-width:70ch">Short on time, or going through this with somebody else? Five stops, in the order the conversation usually runs. Nothing is hidden or removed, this is just a path through it.</p>');
+  h.push('<div class="walk">');
+  [["1","The verdict","2 min","p1"],["2","What the window costs","3 min","p2"],["3","Every gap, and its fix","5 min","p3"],["4","The first 90 days","2 min","p4"],["5","Where every answer went","2 min","p5"]].forEach(function(w){
+    h.push('<button class="wstop" type="button" data-go="'+w[3]+'"><span class="n">'+w[0]+'</span><div class="t">'+w[1]+'</div><div class="m">'+w[2]+'</div></button>');
+  });
+  h.push('</div>');
+  h.push('</div></div>');
+
+  h.push('<div class="sect"><div class="rwrap">');
+  h.push('<p class="note" style="max-width:80ch;margin-bottom:16px">Every part below opens with one plain sentence saying what it is and what unit it works in, so you can drop in anywhere and still know what you are looking at.</p>');
+  h.push('<div class="box tint"><h4>What this check is, in one line</h4>');
+  h.push('<p>NopalCyber protects companies by testing them from the outside and watching them from the inside. This check scores how long your environment goes without being measured, what changes land in that time, how much of your team\'s week is spent on alerts that turn out to be nothing, and it names the part of NopalCyber accountable for closing each gap. It is free, it takes about three minutes, it involves no scan and no access to anything of yours, and it commits you to nothing.</p>');
+  h.push('<p>It is also not NopalCIQ. That is NopalCyber\'s own scoring platform and it measures your real environment continuously. This sits in front of it and tells you whether the gap between measurements is where your problem actually is.</p>');
+  h.push('<p class="note">'+(CFG.live ? 'Your answers reached the '+esc(CFG.org)+' team when this report opened, which is the trade the first screen described.' : 'This build is running as a standalone file, so your answers have reached this page and nowhere else.')+' Use <b>Download this report</b> at the end to keep a copy. Figures are in US dollars, and nothing anywhere in this report is converted from another currency.</p>');
+  h.push('</div></div></div>');
+  return h.join("");
+}
+
+function part1(m){
+  var h = [];
+  h.push('<div class="sect" id="p1"><div class="rwrap">');
+  h.push('<p class="plabel">Part 1 &middot; the diagnosis</p><h2>Where your security actually stands</h2>');
+  h.push('<p class="lede">Four areas, each scored 1 to 10 from the answers you tapped. This part works at area level. Part 3 goes down to the individual answer. The verdict follows your weakest area rather than the average, because an attacker only has to find the weakest one and averaging it away is how it stays invisible.</p>');
+
+  /* 15 seconds */
+  if(!m.weak){
+    h.push('<div class="box riskb"><h4>Nothing here could be scored</h4><p>Every scored question came back as not sure. That is a real answer and this report is not going to turn it into a number. What it tells you, and it is worth writing down: nobody could say today what is being watched, how fresh the picture is, or what would be worked first. Part 2 still stands, and so does the fix map, because both run on things you did tell us.</p></div>');
+    h.push('</div></div>');
+    return h.join("");
+  }
+  h.push('<h3 class="blk">Your position in 15 seconds</h3>');
+  h.push('<div class="sum"><ul>');
+  if(m.gapdays === null){
+    h.push('<li>You did not know how often your environment is tested, so this report counts <b>no days</b> against you. Not knowing is the finding here, and it is the first thing worth resolving.</li>');
+  } else if(m.gapdays > 0){
+    h.push('<li>You spend <b>'+num(m.gapdays)+' days a year</b> with no fresh measurement of your own environment'+(m.changes!==null?', and roughly <b>'+num(m.changes)+' changes</b> land in those days':'')+'. The arithmetic is printed in Part 2.</li>');
+  } else {
+    h.push('<li>You told us testing never stops, so this report counts <b>no days</b> against you on freshness. That is unusual, and the rest of the report is written on the assumption it is true.</li>');
+  }
+  h.push('<li>Alerts that end with no action needed take up an estimated '+sp("Lnoiseh",num(m.noiseHours))+' hours a year, which is worth '+sp("Lcost",money(m.cost))+' at our planning rate of '+sp("Lrate",money(m.rate))+' an hour. Both hour figures are yours, the rate is ours, and all three are adjustable.</li>');
+  h.push('<li>Your weakest scored area is <b>'+esc(m.weak.nm)+'</b> at '+one(m.weak.score)+' of 10, which lands in <b>'+esc(m.band.nm)+'</b>.</li>');
+  if(m.unknowns.length) h.push('<li><b>'+m.unknowns.length+' answers you did not know.</b> They are not scored and not held against you. They are listed further down, because not knowing is its own finding.</li>');
+  h.push('<li><b>'+m.gaps.length+' gaps found.</b> Each one is named in your own words and matched to the thing that closes it in Part 3.</li>');
+  h.push('<li>This is a <b>'+(m.painkiller?"painkiller":"vitamin")+'</b>: '+(m.painkiller?"it is costing you now, not insurance for later":"nothing is failing, so this strengthens a position that is already sound")+'. The rule is printed further down.</li>');
+  h.push('<li>Everything below is filtered through the goal you picked: <b>'+esc(m.goal.t)+'</b></li>');
+  h.push('</ul></div>');
+
+  /* tiles */
+  h.push('<h3 class="blk">The numbers behind that verdict, one line each</h3>');
+  h.push('<div class="tiles">');
+  h.push('<div class="tile hi"><div class="lab">Days a year with no fresh measurement</div><div class="val">'+(m.gapdays===null?"Not known":num(m.gapdays))+'</div><div class="sub">'+(m.gapdays===null?"You did not know your testing cadence, so nothing is counted.":"From your testing cadence. Counted, never priced.")+'</div></div>');
+  h.push('<div class="tile"><div class="lab">Changes landing in those days</div><div class="val">'+(m.changes===null?"Not known":num(m.changes))+'</div><div class="sub">'+(m.changes===null?"One of the two figures behind it was not known.":"Your own change rate, applied to the days above.")+'</div></div>');
+  h.push('<div class="tile"><div class="lab">Triage hours a year that end in nothing</div><div class="val '+"Lnoiseh"+'">'+num(m.noiseHours)+'</div><div class="sub">Your hours, your own read on what is noise.</div></div>');
+  h.push('<div class="tile hi"><div class="lab">What those hours cost at our planning rate</div><div class="val '+"Lcost"+'">'+money(m.cost)+'</div><div class="sub">A year. Not a NopalCyber price and not a quote.</div></div>');
+  h.push('<div class="tile"><div class="lab">Gaps found</div><div class="val">'+m.gaps.length+'</div><div class="sub">Answers scoring under 6.5. All named in Part 3.</div></div>');
+  h.push('<div class="tile"><div class="lab">Overall security score</div><div class="val">'+pct(m.overall/10)+'</div><div class="sub">The average of your scored areas. The verdict does not use it.</div></div>');
+  h.push('</div>');
+
+  /* ladder */
+  h.push('<h3 class="blk">Where you sit, and how far the next band is</h3>');
+  h.push('<p class="note" style="max-width:74ch">Four bands. The strip says what each one means, this ladder says who tends to sit there. Your place is set by your weakest area, never by your average. A 10 does not exist in practice, and the gap to it is what the plan in Part 4 sets out to close.</p>');
+  h.push('<div class="bands">');
+  BANDS.forEach(function(b, ix){
+    var cls = "band" + (b === m.band ? " here" : "") + (m.nextBand && b === m.nextBand ? " next" : "");
+    h.push('<div class="'+cls+'">');
+    h.push('<div class="r">'+(b === m.band ? "You are here &middot; "+one(m.weak.score) : b.r)+'</div>');
+    h.push('<div class="n">'+esc(b.nm)+'</div>');
+    h.push('<div class="m">'+esc(b.mean)+'</div>');
+    h.push('<div class="w">'+esc(b.who)+'</div>');
+    if(m.nextBand && b === m.nextBand){
+      h.push('<div class="w">The next rung up. You are '+one(m.nextBand.min - m.weak.score)+' points on '+esc(m.weak.nm)+' from here.</div>');
+    }
+    h.push('</div>');
+  });
+  h.push('</div>');
+
+  /* areas */
+  h.push('<h3 class="blk">The four areas, each scored from your own answers</h3>');
+  h.push('<p class="note" style="max-width:78ch">Each area runs 1 to 10 and says what a 1 and a 10 look like, so the number has something to mean. Under each one, every answer that fed it is shown as its own row with its own score, so nothing is averaged out of sight. The shaded band on each bar marks 4 to 7, which is where most companies land. Each card also shows the distance to the reference point, which is a stated planning value of 6.0 rather than a measured industry survey.</p>');
+  h.push('<div class="areas">');
+  m.areas.forEach(function(a){
+    h.push('<div class="area">');
+    if(a === m.weak) h.push('<span class="wkbadge">Weakest area</span>');
+    h.push('<div class="hd"><div><div class="nm">'+esc(a.nm)+'</div><div class="tagline">'+esc(a.tag)+'</div></div><div class="sc">'+(a.score===null?"n/a":one(a.score))+'</div></div>');
+    h.push('<div class="bar"><span class="zone"></span><i style="width:'+(a.score===null?0:Math.round(a.score*10))+'%"></i></div>');
+    if(a.score === null){
+      h.push('<div class="anch">Not scored. You did not know either answer here, so this area carries no number and no verdict.</div>');
+    } else {
+      var dlt = a.score - m.ref;
+      h.push('<div class="anch">'+(dlt>=0?"+":"")+one(dlt)+' against the reference point'+(a.known===1?", from the one answer you knew":"")+'</div>');
+    }
+    h.push('<div class="anch"><b>1 looks like:</b> '+esc(a.low)+'</div>');
+    h.push('<div class="anch"><b>10 looks like:</b> '+esc(a.high)+'</div>');
+    h.push('<div class="rows">');
+    a.rows.forEach(function(r){
+      h.push('<div class="row"><span class="s">'+(r.s===null?"n/a":one(r.s))+'</span><div class="q">'+esc(r.q)+'</div><div class="a">You answered: '+esc(r.a)+'</div></div>');
+    });
+    h.push('</div></div>');
+  });
+  h.push('</div>');
+
+  /* in their own words */
+  if(m.voices.length){
+    h.push('<h3 class="blk">What you told us, in your own words</h3>');
+    h.push('<p class="note" style="max-width:76ch">Everything you typed, quoted word for word, next to the question it answered. None of it changed a score. It is here because the numbers above say how bad something is and these say what it actually feels like, and the second one is the part that gets forgotten by the time anybody does something about it.</p>');
+    h.push('<div class="box tint">');
+    m.voices.forEach(function(v){
+      h.push('<div class="voice"><div class="vq">'+esc(v.q)+'</div><div class="vt">&ldquo;'+esc(v.t)+'&rdquo;</div></div>');
+    });
+    h.push('</div>');
+  }
+
+  /* what you did not know */
+  if(m.unknowns.length){
+    h.push('<h3 class="blk">What you did not know, and why that matters</h3>');
+    h.push('<div class="box riskb"><p>'+m.unknowns.length+' of the eight scored questions came back as not sure. None of them is scored and none is held against you, because a guess would have moved a number in this report and we would rather have the blank.</p><ul>');
+    m.unknowns.forEach(function(u){ h.push('<li>'+esc(u.row.q)+' &nbsp;&middot;&nbsp; '+esc(u.area.nm)+'</li>'); });
+    h.push('</ul><p>Worth saying plainly: on the ones above, the answer is not currently knowable inside your business without somebody going to look. That is usually the finding, not the gap you were expecting.</p></div>');
+  }
+
+  /* painkiller */
+  if(!m.weak){
+    h.push('<p class="note" style="margin-top:26px">Nothing scored, so there is no verdict, no gap list and no plan to sequence. Part 2 still holds, because it runs on figures rather than scores.</p>');
+    h.push('</div></div>');
+    return h.join("");
+  }
+  h.push('<h3 class="blk">Painkiller or vitamin</h3>');
+  h.push('<div class="box '+(m.painkiller?"riskb":"goodb")+'">');
+  h.push('<h4>'+(m.painkiller?"This is a painkiller":"This is a vitamin")+'</h4>');
+  h.push('<p><b>Painkiller:</b> an active weakness spending money or time every month. Fixing it removes a cost you are already paying. <b>Vitamin:</b> nothing is failing, and the work strengthens a position that is already sound.</p>');
+  h.push('<p>The printed rule: a weakest area of 5 or below is a painkiller, above 5 is a vitamin. Yours is a '+(m.painkiller?"painkiller":"vitamin")+', because '+esc(m.weak.nm)+' sits at '+one(m.weak.score)+'.</p>');
+  h.push('</div>');
+
+  /* first move + honest caveat */
+  h.push('<h3 class="blk">Your first move</h3>');
+  if(m.moves.length){
+    var mv = m.moves[0];
+    h.push('<div class="box amberb"><h4>Start here: '+esc(mv.work)+'</h4>');
+    h.push('<p>One contained piece of work, measured before and after against the figures in Part 2, so the approach proves itself on your own numbers before anything larger gets committed to. The full order, and the one line rule behind it, is at the top of Part 4.</p>');
+    h.push('<p class="note">It comes first because your worst single answer sits in '+esc(mv.area.nm)+'.'+(m.promoted?' Your goal points at that same area, which is why it stays at the front.':'')+'</p></div>');
+  } else {
+    h.push('<div class="box goodb"><h4>Start here: prove the position you already hold</h4>');
+    h.push('<p>Nothing you told us came in under 6.5, so there is no weakness for this report to attack. The work worth doing is showing the position to the people who keep asking you to, which is where the money and the deals actually sit for a company in your shape.</p></div>');
+  }
+
+  if(m.laneKey === "msp" || m.stack === "prov" || m.stack === "mix"){
+    h.push('<div class="box" style="margin-top:14px"><h4>And the honest part</h4>');
+    h.push('<p>You already pay somebody for part of this. Nothing in this report asks you to switch on principle, and a report that told you to would be selling rather than advising. The honest test is a parallel look: NopalCyber runs alongside what you have for a fixed period, and either it finds things your current arrangement did not or it does not.'+(m.ctr==="year"?" Your contract is up inside the year, which is the one window where running that test costs you nothing but the time.":(m.ctr==="far"?" Your contract has more than a year to run, so this is a question for the renewal rather than for this quarter, and we would rather say so now than pretend otherwise.":""))+'</p></div>');
+  }
+  h.push('<p class="note" style="margin-top:26px">That is the diagnosis. Next: what the window between measurements actually costs.</p>');
+  h.push('</div></div>');
+  return h.join("");
+}
+
+function part2(m){
+  var h = [];
+  h.push('<div class="sect wash" id="p2"><div class="rwrap">');
+  h.push('<p class="plabel">Part 2 &middot; the window</p><h2>What the gap costs, and what it does not</h2>');
+  h.push('<p class="lede">This part works in days, in changes and in money. It uses only the figures you gave us. Nothing here is invented, nothing here is a NopalCyber price, and every step of every sum is printed so you can check it or change it.</p>');
+
+  /* the count */
+  h.push('<h3 class="blk">First, the part that is counted rather than priced</h3>');
+  if(m.gapdays === null){
+    h.push('<div class="box riskb"><h4>Nothing is counted here, because you did not know</h4><p>You told us you are not sure how often your environment gets tested from the outside. We are not going to pick a number for you. The honest read is that if nobody can say when it was last tested, the answer is usually longer ago than anyone would like.</p></div>');
+  } else if(m.gapdays > 0){
+    h.push('<div class="box"><div class="bignum amber">'+num(m.gapdays)+' days</div>');
+    h.push('<p style="margin-top:10px">A year, with no fresh measurement of your own environment.</p>');
+    h.push('<div class="sums">');
+    h.push('<div class="line"><span class="k">You said</span><span class="v">'+esc(m.cadence)+'</span></div>');
+    h.push('<div class="line"><span class="k">Read as</span><span class="v">A measurement stays current for about 30 days, so every day beyond that is a day you are working from an older picture</span></div>');
+    if(m.perweek !== null) h.push('<div class="line"><span class="k">You said</span><span class="v">'+esc(m.chgLabel)+', read as about '+(m.perweek>=1?num(m.perweek):m.perweek)+' changes a week</span></div>');
+    h.push('</div>');
+    if(m.changes !== null){
+      h.push('<div class="eq" style="margin-top:14px">'+num(m.gapdays)+' days &divide; 7 &times; '+(m.perweek>=1?num(m.perweek):m.perweek)+' changes a week = <b>'+num(m.changes)+' changes</b> landing in a picture nobody has looked at</div>');
+    } else {
+      h.push('<p class="note" style="margin-top:12px">You did not know how often things change, so nothing is multiplied by anything. The days stand on their own.</p>');
+    }
+    h.push('<p class="note" style="margin-top:12px">This number carries no money and never will. A change is not automatically a risk and we are not going to pretend to know which of yours are. It tells you how much of your environment your newest evidence does not describe.</p>');
+    h.push('</div>');
+  } else {
+    h.push('<div class="box goodb"><h4>Nothing is counted against you here</h4><p>You told us testing never really stops, so there is no window between measurements to count. That is genuinely uncommon, and it means the rest of this report is about the other three areas rather than this one.</p></div>');
+  }
+
+  /* the cost */
+  h.push('<h3 class="blk">Second, the hours, and what they are worth</h3>');
+  h.push('<div class="box">');
+  h.push('<div class="sums">');
+  h.push('<div class="line"><span class="k">'+(m.hrsAssumed?"You did not know":"You said")+'</span><span class="v">'+(m.hrsAssumed?'How many hours a week go on alerts, so we use a planning figure of <b class="Lhrs">'+num(m.hrs)+'</b> hours, ours rather than yours':'Your team spends <b>'+esc(m.hrsLabel)+'</b> a week working through alerts, read as <b class="Lhrs">'+num(m.hrs)+'</b> hours a week')+'</span></div>');
+  h.push('<div class="line"><span class="k">'+(m.noiseAssumed?"You did not know":"You said")+'</span><span class="v">'+(m.noiseAssumed?'How many alerts end in nothing, so we use a planning figure of <b class="Lnoisepc">'+pct(m.noise)+'</b>, ours rather than yours':'Of those alerts, <b>'+esc(m.noiseLabel)+'</b> need action, read as <b class="Lnoisepc">'+pct(m.noise)+'</b> of that time ending in nothing')+'</span></div>');
+  h.push('<div class="line"><span class="k">We did not ask</span><span class="v">What an hour of your team\'s time costs. It is the kind of question that makes people guess on a web page, and the guess would then sit under every figure here. We use <b class="Lrate">'+money(m.rate)+'</b> an hour, ours rather than yours, and the lever below sets it to your real number</span></div>');
+  h.push('</div>');
+  h.push('<div class="eq" style="margin-top:14px"><span class="Lhrs">'+num(m.hrs)+'</span> hours &times; 52 weeks &times; <span class="Lnoisepc">'+pct(m.noise)+'</span> = <b class="Lnoiseh">'+num(m.noiseHours)+'</b> hours a year, &times; <span class="Lrate">'+money(m.rate)+'</span> = <b class="Lcost">'+money(m.cost)+'</b></div>');
+  h.push('<div class="bignum amber" style="margin-top:18px"><span class="Lnoiseh">'+num(m.noiseHours)+'</span> hours</div>');
+  h.push('<p style="margin-top:8px">A year, on alerts that ended with nothing to do. Worth <span class="Lcost">'+money(m.cost)+'</span> at the rate above. '+(m.hrsAssumed||m.noiseAssumed?'Some of the inputs are ours because you did not know them, which is said above and again in the receipts.':'Both hour figures are yours, the rate is ours, and all three are adjustable.')+'</p>');
+  h.push('<p class="note">Why one number and not a range. You answered in bands, and multiplying the bottom of two bands together and then the top produces a spread so wide it stops meaning anything. We take the middle of each band and print what we read it as.</p>');
+  h.push('</div>');
+
+  /* levers */
+  h.push('<h3 class="blk">Your figures, adjustable</h3>');
+  h.push('<p class="note">Move any of these and the cost, the phase figures and the chart in Part 4 all update. Nothing is saved, and a downloaded copy keeps whatever you set here.</p>');
+  h.push('<div class="levers">');
+  h.push(lever("lv_hrs","Hours a week on alerts","Across everybody who touches them",1,60,1,m.hrs,"h"));
+  h.push(lever("lv_noise","Share of that time ending in nothing","The alerts that turned out to be harmless",5,95,5,Math.round(m.noise*100),"%"));
+  h.push(lever("lv_rate","Cost of an hour, all in","Our planning rate, not your figure. Set it to yours",30,300,5,m.rate,"$"));
+  h.push('</div>');
+
+  h.push('<div class="tiles" style="margin-top:16px">');
+  h.push('<div class="tile"><div class="lab">Every month it continues</div><div class="val Lmonthly">'+money(m.monthly)+'</div><div class="sub">Each month nothing changes spends it again.</div></div>');
+  h.push('<div class="tile"><div class="lab">Hours a year on alerts in total</div><div class="val Lhoursyear">'+num(m.hoursYear)+'</div><div class="sub">Before we take out the ones that needed action.</div></div>');
+  h.push('<div class="tile"><div class="lab">Days a year of one person\'s time</div><div class="val Ldays">'+num(m.noiseHours/7.5)+'</div><div class="sub">The same wasted hours, in working days.</div></div>');
+  h.push('</div>');
+
+  /* not in the number */
+  h.push('<h3 class="blk">What is deliberately not in this number</h3>');
+  h.push('<div class="box"><p><b>It will not put a price on a breach.</b> Every calculator that does is multiplying three numbers nobody can supply from a web form: how likely it is, how far it would spread once inside, and what an hour of downtime or a record of your data is worth to you. A figure built on three guesses is worse than no figure, because it is the first thing a sceptical reader checks.</p>');
+  h.push('<p>Only your team\'s time is counted. All of the following are real, none of them are in the figure above, because you cannot price them from a web form and we are not going to invent them for you.</p><ul>');
+  h.push('<li>The alert that was real, opened at the end of a long list of harmless ones, and closed quickly because the last forty were nothing.</li>');
+  h.push('<li>The deal that waited while somebody assembled an answer to a security questionnaire.</li>');
+  h.push('<li>The overnight hours, where the cost is not time spent but time available to somebody else.</li>');
+  h.push('<li>The senior person pulled into an incident, which nobody logs against anything.</li>');
+  h.push('<li>The insurance and contractual questions that get harder to answer every year.</li>');
+  h.push('</ul>');
+  h.push('<p>If you want to know what is actually visible from outside right now rather than how long you go without looking, that is a different question and NopalCyber answers it with the NopalDiscovery report. This one tells you how long the gap is. That one tells you what is sitting in it today.</p></div>');
+  h.push('<p class="note" style="margin-top:26px">That is what it costs. Part 3 names every gap behind it, and what closes each one.</p>');
+  h.push('</div></div>');
+  return h.join("");
+}
+
+function lever(id,t,d,min,max,step,val,unit){
+  var shown = unit === "$" ? money(val) : (unit === "%" ? val + "%" : num(val) + " h");
+  return '<div class="lev"><div class="t">'+t+'</div><div class="d">'+d+'</div><div class="row2">'+
+    '<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" aria-label="'+t+'">'+
+    '<output id="'+id+'_o">'+shown+'</output></div></div>';
+}
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   Report: Parts 3, 4, 5, appendix, actions
+   ============================================================ */
+function part3(m){
+  var h = [];
+  h.push('<div class="sect" id="p3"><div class="rwrap">');
+  h.push('<p class="plabel">Part 3 &middot; the fix map</p><h2>Every gap, and the thing that closes it</h2>');
+  h.push('<p class="lede">This part works at answer level: one card for every single answer that scored under 6.5, worst first, each in exactly the same format. A gap with no named fix is just a complaint, so every card names the part of NopalCyber accountable for closing it. There are no packages and no prices anywhere in this report, because the shape of anything beyond this is a conversation rather than a number on a web page.</p>');
+
+  h.push('<h3 class="blk">The parts of NopalCyber doing the work</h3>');
+  h.push('<p class="note">Every fix below names one or more of these, so accountability is never vague. None of them carries a price here.</p>');
+  h.push('<div class="mods">');
+  Object.keys(MODULES).forEach(function(k){
+    h.push('<div class="mod"><div class="n">'+esc(MODULES[k].n)+'</div><div class="d">'+esc(MODULES[k].d)+'</div></div>');
+  });
+  h.push('</div>');
+
+  /* caveats */
+  h.push('<h3 class="blk">Three honest caveats before the map</h3>');
+  h.push('<div class="box"><p><b>1. Nothing here asks you to rip anything out.</b> ');
+  if(m.stack === "none"){
+    h.push('You told us nothing formal is in place yet, so the order below starts with the cheapest thing that produces evidence, not with a platform. A company at your stage does not need everything on the list above and should not be sold it.');
+  } else if(m.stack === "own"){
+    h.push('You told us you run tools you manage yourselves. Those tools mostly stay. The gaps below are about what is not covered and what order the work is done in, and both can improve without replacing what you have already paid for.');
+  } else {
+    h.push('You told us an outside provider is involved. That relationship is not the problem this report is trying to solve, and we would rather run alongside it for a fixed period and let the findings speak than argue for a switch on a web page.');
+  }
+  h.push('</p>');
+
+  h.push('<p><b>2. Where AI sits, and where it does not.</b> ');
+  if(m.ai === "ship"){
+    h.push('You told us the next problem would most likely come from something you have built with AI that nobody has tested. That changes what needs testing: a model taking user input is an entry point, and prompt injection and agent permissions are not covered by a standard application test. NopalCyber tests for this specifically, and it belongs inside the scope of your next assessment rather than in a project of its own.');
+  } else {
+    h.push('You did not point at AI as the likely source of your next problem, so nothing below leans on it and this report is not going to invent a problem you did not name. Worth knowing it exists: prompt injection and agent permission testing sit inside the same assessment, and the question usually arrives with the first feature you ship.');
+  }
+  h.push('</p>');
+
+  h.push('<p><b>3. The scoring platform is not what this is.</b> This check scores your answers. NopalCIQ scores your actual environment, continuously, and it is the thing that ends the argument about which issue matters most. Where a fix below names it, that is what is being proposed, and this report does not pretend to have done that work in three minutes.</p></div>');
+
+  /* gap cards */
+  h.push('<h3 class="blk">Every gap, in your own words &middot; '+m.gaps.length+' found</h3>');
+  h.push('<p class="note" style="max-width:80ch">What counts as a gap, and how these are ordered. Every scored answer that came in under 6.5 of 10 is a gap. Under 4 is High severity, 4 to 6.5 is Medium, and they run worst first. The unit here is one answer, not one area, which is what stops this reading as Part 1 printed twice. Every gap gets the same card, because if it was worth flagging it is worth naming who closes it. It is a directional list to prioritise a conversation, not a substitute for somebody spending a day with your team.</p>');
+
+  if(m.gaps.length === 0){
+    h.push('<div class="box goodb"><h4>No answer came in under 6.5</h4><p>That is rare and it means this report has nothing to map. The useful conversation in your case is not about gaps, it is about proving the position you already hold to the people who keep asking you for it.</p></div>');
+  }
+  m.gaps.forEach(function(g, ix){
+    var r = g.row, sev = r.s < 4 ? "High" : "Medium";
+    h.push('<div class="gap">');
+    h.push('<div class="gh"><span class="l">Gap '+(ix+1)+' of '+m.gaps.length+' &nbsp;&middot;&nbsp; '+esc(g.area.nm)+'</span><span class="sev'+(sev==="Medium"?" med":"")+'">'+sev+' severity</span></div>');
+    h.push('<div class="quote">&ldquo;'+esc(r.a)+'&rdquo;</div>');
+    h.push('<div class="meta">');
+    h.push('<div class="m"><b>What you told us,</b> in answer to: '+esc(r.q)+'</div>');
+    h.push('<div class="m"><b>Flagged in</b> '+esc(g.area.nm)+', Part 1, scoring '+one(g.area.score)+' of 10</div>');
+    h.push('<div class="m"><b>This answer scored</b> '+one(r.s)+' of 10, which is what puts it on this list. Anything under 6.5 is a gap.</div>');
+    h.push('<div class="m"><b>Severity, and why:</b> '+sev+', because it came in '+(sev==="High"?"under 4":"between 4 and 6.5")+'.</div>');
+    h.push('</div>');
+    if(r.own) h.push('<div class="ownq"><b>What you added, in your own words</b>&ldquo;'+esc(r.own)+'&rdquo;</div>');
+    h.push('<div class="why"><b>Why it hurts.</b> '+esc(r.fix.hurts)+'</div>');
+    h.push('<div class="fix"><div><div class="h">The work, and who owns it</div><div class="mnames">'+r.fix.mods.map(function(k){return esc(MODULES[k].n);}).join(" + ")+'</div><p>'+esc(r.fix.work)+'.</p></div>');
+    h.push('<div><div class="h">Why it closes this</div><p>'+esc(r.fix.closes)+'</p><div class="h" style="margin-top:12px">What good looks like</div><p>'+esc(r.fix.good)+'</p></div></div>');
+    h.push('</div>');
+  });
+  h.push('<p class="note" style="margin-top:16px">A map is not a plan. Part 4 puts these in order and sequences them.</p>');
+  h.push('</div></div>');
+  return h.join("");
+}
+
+function chartSVG(m){
+  var pts = [
+    { l:"Today", v:m.cost },
+    { l:"Day 30", v:m.cost*(1 - m.recov*0.5) },
+    { l:"Day 60", v:m.cost*(1 - m.recov*0.75) },
+    { l:"Day 90", v:m.cost*(1 - m.recov) }
+  ];
+  var W = 860, H = 250, L = 92, R = 24, T = 22, B = 46;
+  var max = m.cost;
+  var step = Math.pow(10, Math.floor(Math.log(max/3)/Math.LN10));
+  step = Math.ceil((max/3)/step)*step;
+  var top = Math.max(step*3, step*Math.ceil(max/step));
+  function X(i){ return L + i*((W-L-R)/(pts.length-1)); }
+  function Y(v){ return T + (1 - v/top)*(H-T-B); }
+  var s = ['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="What the wasted triage time costs at each milestone" style="display:block;width:100%;height:auto">'];
+  for(var g=0; g<=3; g++){
+    var gv = top*g/3;
+    s.push('<line x1="'+L+'" y1="'+Y(gv).toFixed(1)+'" x2="'+(W-R)+'" y2="'+Y(gv).toFixed(1)+'" stroke="#E4E8EE" stroke-width="1"/>');
+    s.push('<text x="'+(L-12)+'" y="'+(Y(gv)+4).toFixed(1)+'" text-anchor="end" font-size="12" fill="#8A91A0" font-family="monospace">'+shortMoney(gv)+'</text>');
+  }
+  var d = pts.map(function(p,i){ return (i?"L":"M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1); }).join(" ");
+  s.push('<path d="'+d+'" fill="none" stroke="#E89B3C" stroke-width="3"/>');
+  pts.forEach(function(p,i){
+    s.push('<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="5" fill="#0A0B0D"/>');
+    var anc = i===0 ? "start" : (i===pts.length-1 ? "end" : "middle");
+    s.push('<text x="'+X(i).toFixed(1)+'" y="'+(Y(p.v)-14).toFixed(1)+'" text-anchor="'+anc+'" font-size="13" font-weight="700" fill="#0A0B0D" font-family="sans-serif">'+money(p.v)+'</text>');
+    s.push('<text x="'+X(i).toFixed(1)+'" y="'+(H-16)+'" text-anchor="'+anc+'" font-size="12" fill="#5C6474" font-family="monospace">'+p.l.toUpperCase()+'</text>');
+  });
+  s.push('</svg>');
+  return s.join("");
+}
+function shortMoney(v){
+  if(v >= 1000000) return CUR + (Math.round(v/100000)/10) + "m";
+  if(v >= 1000) return CUR + Math.round(v/1000) + "k";
+  return CUR + Math.round(v);
+}
+
+function part4(m){
+  var h = [], ph = ["Prove it","Cover it","Make it stick"], wk = ["Weeks 1 to 4","Weeks 5 to 9","Weeks 10 to 13"], cum = [0.5,0.75,1];
+  h.push('<div class="sect wash" id="p4"><div class="rwrap">');
+  h.push('<p class="plabel">Part 4 &middot; the plan</p><h2>The first 90 days</h2>');
+  h.push('<p class="lede">One move first, then ninety days in the order the gaps set. This part works in phases. Every phase names the part of NopalCyber doing the work, and every phase is filtered through the goal you gave us.</p>');
+
+  h.push('<div class="box tint"><h4>The order, and the one line rule behind it</h4>');
+  h.push('<p>The rule, so you can check it yourself: the order runs from the area holding your single worst answer, then the next worst, and so on. Not from an average, because the verdict is not an average either, and not from a weighting we invented, because a weight you cannot check is only our opinion with decimals on it.</p>');
+  if(m.promoted){
+    h.push('<p><b>The one stated exception, and it applied here.</b> The goal you picked was '+esc(m.goal.t)+', which is served directly by '+esc(m.goalArea.nm)+'. That moves '+esc(m.goalArea.nm)+' to the front, ahead of the area holding your worst answer.</p>');
+  } else if(!m.goalArea){
+    h.push('<p><b>The one stated exception, and why it did not apply.</b> You have not settled on a twelve month goal yet, so there is nothing to promote and the order runs purely on your worst answer. Pick one later and the order can change, which is worth knowing before anybody commits to a sequence.</p>');
+  } else if(m.promoBlocked){
+    h.push('<p><b>The one stated exception, and why it did not apply.</b> Your goal points at '+esc(m.goalArea.nm)+', but nothing in that area came in under 6.5, so there is no gap there to promote. The order stays with your worst answer, which sits in '+esc(m.order[0].nm)+'.</p>');
+  } else {
+    h.push('<p><b>The one stated exception.</b> If the goal you picked were served by a different area, that area would move to the front. Here it points at '+esc(m.goalArea.nm)+', which already holds your worst answer, so nothing moved.</p>');
+  }
+  h.push('</div>');
+
+  h.push('<h3 class="blk">Your twelve month goal, in your own words</h3>');
+  h.push('<div class="box amberb"><div style="font-family:var(--dsp);font-size:22px;font-weight:700">&ldquo;'+esc(m.goal.t)+'&rdquo;</div>');
+  h.push('<p style="margin-top:10px">'+(m.goalArea?'We asked what one outcome you most want in the next twelve months. If a step below does not serve this, it did not make the plan.':'We asked what one outcome you most want in the next twelve months and you have not settled on one. Nothing below is filtered, so read the order as the raw one rather than one pointed at anything.')+'</p>');
+  if(m.worry) h.push('<p class="note">We also asked where you think the next problem would come from. You said: &ldquo;'+esc(m.worry)+'&rdquo;'+(m.worryOwn?' And in your own words: &ldquo;'+esc(m.worryOwn)+'&rdquo;':'')+' That is your read rather than ours, it is quoted here and nowhere else, and it never changed a score.</p>');
+  h.push('</div>');
+
+  h.push('<div class="state">');
+  h.push('<div class="s"><div class="t">Today &middot; current state</div><ul>');
+  m.gaps.slice(0,3).forEach(function(g){ h.push('<li>'+esc(g.row.q)+' <b>'+esc(g.row.a)+'</b></li>'); });
+  if(m.gaps.length === 0) h.push('<li>No answer came in under 6.5, so there is nothing here to correct.</li>');
+  h.push('</ul><div class="one">In one sentence: '+esc(m.co)+' is running a real operation, and '+(m.weak?'it leans on '+esc(m.weak.nm)+' at '+one(m.weak.score)+' of 10 while':'nobody could put a number on any of it while')+' the figure in Part 2 goes out of the door every month whether or not anybody counts it.</div></div>');
+  h.push('<div class="s fut"><div class="t">Day 90 &middot; future state</div><ul>');
+  if(m.moves[0]) h.push('<li>'+esc(m.moves[0].work)+', delivered as one contained piece of work with a measured before and after.</li>');
+  else h.push('<li>The position you already hold written down once, in a form you can send without rebuilding it.</li>');
+  if(m.moves[1]) h.push('<li>'+esc(m.moves[1].work)+', underway with a named owner rather than waiting on a hire.</li>');
+  h.push('<li>The '+(m.gapdays>0?num(m.gapdays)+' unmeasured days':'measurement cycle')+' either shorter or explained, so nobody is guessing what the current picture covers.</li>');
+  h.push('<li>The next move chosen from evidence in this report rather than from whatever went wrong that week.</li>');
+  h.push('</ul><div class="one">In one sentence: by day 90 the case argues itself, because the measured fix and the second move already exist.</div></div>');
+  h.push('</div>');
+
+  h.push('<h3 class="blk">'+(m.moves.length>2?"Three phases, each with a named owner":(m.moves.length?"The phases, each with a named owner":"There is nothing here to sequence"))+'</h3>');
+  if(!m.moves.length){
+    h.push('<div class="box goodb"><p>Every answer came in at 6.5 or above, so there is no gap to phase. A plan built on nothing would be a plan we invented, and this report does not do that. The conversation worth having is about proving the position rather than repairing it.</p></div>');
+  } else {
+    h.push('<p class="note">The sequence runs the order above exactly. Only areas that actually hold a gap appear here, so a phase is never invented to fill the shape. Every phase names the part of NopalCyber doing the work, so nothing is ownerless.</p>');
+  }
+  m.moves.slice(0,3).forEach(function(mv, i){
+    h.push('<div class="phase"><span class="tag">'+ph[i]+'</span><span class="wk">'+wk[i]+'</span>');
+    h.push('<h4>'+esc(mv.work)+'</h4>');
+    h.push('<div class="own">Delivered by '+mv.mods.map(function(k){return esc(MODULES[k].n);}).join(" &middot; ")+'</div>');
+    h.push('<p>'+esc(mv.closes)+'</p>');
+    h.push('<div class="cum">Cumulative triage cost avoided by the end of this phase: about <b class="Lp'+(i+1)+'">'+money(m.cost*m.recov*cum[i])+'</b>, which is '+Math.round(m.recov*cum[i]*100)+'% of the Part 2 figure. An estimate, from your own figures, under the assumption stated below the chart.</div>');
+    h.push('</div>');
+  });
+  if(m.moves[3]){
+    h.push('<div class="phase later"><span class="tag">Follows the 90 days</span>');
+    h.push('<h4>'+esc(m.moves[3].work)+'</h4>');
+    h.push('<div class="own">Delivered by '+m.moves[3].mods.map(function(k){return esc(MODULES[k].n);}).join(" &middot; ")+'</div>');
+    h.push('<p>It is fourth because your worst answers sit elsewhere, and doing four things badly is how none of them land. It is not dropped, it follows.</p></div>');
+  }
+
+  h.push('<h3 class="blk">The trajectory: what the wasted hours cost at each milestone</h3>');
+  h.push('<div class="chartwrap" id="chart">'+chartSVG(m)+'</div>');
+  h.push('<p class="note" style="margin-top:10px"><b>How to read it.</b> The line starts at your Part 2 figure of <span class="Lcost">'+money(m.cost)+'</span> and falls as each phase lands. Each dot is a milestone and lower is better. Day 90 leaves <span class="Lleft">'+money(m.left90)+'</span> still going out of the door, because none of this claims to remove all of it.</p>');
+
+  h.push('<div class="box tint" style="margin-top:14px"><h4>This one is our assumption, not your number</h4>');
+  h.push('<p>How much of the wasted triage time is recovered by day 90. NopalCyber publishes a 90% reduction in false positives. This plan defaults to '+sp("Lrecov",Math.round(m.recov*100)+"%")+' of the triage hours, well below their own published figure, so nothing in the plan depends on a best case. The three phases take half, three quarters and all of whatever you set.</p>');
+  h.push('<div class="levers">'+lever("lv_recov","Recovered by day 90","A planning assumption you can move, not a promise",5,60,5,Math.round(m.recov*100),"%")+'</div>');
+  h.push('<div class="tiles" style="margin-top:14px">');
+  h.push('<div class="tile"><div class="lab">Recovered by day 90</div><div class="val Lsaved">'+money(m.saved90)+'</div><div class="sub">Cumulative, across all three phases.</div></div>');
+  h.push('<div class="tile"><div class="lab">Still going out at day 90</div><div class="val Lleft">'+money(m.left90)+'</div><div class="sub">So nobody claims it all disappears.</div></div>');
+  h.push('<div class="tile"><div class="lab">Every month until it starts</div><div class="val Lmonthly">'+money(m.monthly)+'</div><div class="sub">The cost of the decision waiting.</div></div>');
+  h.push('</div></div>');
+
+  h.push('<h3 class="blk">Start small, stack wins</h3>');
+  h.push('<div class="box"><h4>A two week run on one part of your environment</h4>');
+  h.push('<p>The smallest possible version of phase one. Pick one part of what you run, give it two weeks, and measure exactly two things against Part 2: hours spent on alerts, and how many of them needed action. Nothing rolled out, nothing replaced, nothing committed. Small enough to say yes to this month, real enough to change what next quarter looks like.</p>');
+  h.push('<div class="feel" style="margin-top:14px">');
+  h.push('<div class="f"><div class="t">Why now</div><div class="v">Nothing in this plan needs a tool you have not bought or a person you have not hired. Phase one starts with the alerts already arriving this week.</div></div>');
+  h.push('<div class="f"><div class="t">What comes back</div><div class="v">The <span class="Lcost">'+money(m.cost)+'</span> you priced yourself, avoided month by month as the phases land, and '+sp("Lnoiseh",num(m.noiseHours))+' hours a year returned to work that needed doing.</div></div>');
+  h.push('</div></div>');
+  h.push('<p class="note" style="margin-top:26px">If the plan looks right, check the working. Part 5 shows all of it.</p>');
+  h.push('</div></div>');
+  return h.join("");
+}
+
+function part5(m){
+  var h = [];
+  h.push('<div class="sect" id="p5"><div class="rwrap">');
+  h.push('<p class="plabel">Part 5 &middot; the receipts</p><h2>Where every answer went</h2>');
+  h.push('<p class="lede">Every answer changed something in this report. Here is the trace, so you can check the working. If this was forwarded to you: it came from a three minute check answered by a colleague, and everything above traces back to the answers below. Typed answers are quoted word for word, shape what the report says, and never change a score.</p>');
+  QS.forEach(function(q){
+    var a = S.ans[q.id]; if(!a) return;
+    var label = "", route = "", tp = "Tapped";
+    if(q.type === "fields"){ tp = "Typed"; label = [ (a.name+" "+(a.last||"")).trim(), a.co, a.email ].filter(Boolean).join("  \u00B7  ") || "left blank"; route = "Asked last, after the report was already built. It puts a name on the front page and changes nothing else in here."; }
+    else if(q.type === "text"){ tp = "Typed"; label = a.t || "left blank"; route = "Quoted once, in Part 4, in your own words. It never changed a score."; }
+    else {
+      label = a.t;
+      if(q.area){
+        var ar = m.byKey[q.area];
+        if(a.s === undefined){
+          route = "Not scored. You said you did not know, so " + ar.nm + " carries no number from this answer and nothing was guessed in its place. It is listed in Part 1 under what you did not know.";
+        } else {
+        route = "Scored " + ar.nm + " at " + one(a.s) + ", shown as its own row in Part 1, and " + (a.s < 6.5 ? "under 6.5, so it has a gap card in Part 3." : "at 6.5 or above, so it is not a gap.");
+        }
+        if(q.id === "p2" && a.noise !== undefined) route += " It is also the second figure behind the hours in Part 2, read as " + pct(a.noise) + " of that time ending in nothing.";
+      }
+      else if(q.id === "lane") route = "Set the lens this whole report is written for, and with it what Part 3 says about replacing anything and when. It changes the questions and the language, not the scoring.";
+      else if(q.id === "chg") route = a.perweek === undefined ? "Nothing counted. You did not know, so Part 2 leaves the change count out rather than inventing a rate." : "One of the two figures behind the change count in Part 2. Read as " + (a.perweek>=1?num(a.perweek):a.perweek) + " changes a week.";
+      else if(q.id === "hrs") route = a.hrs === undefined ? "You did not know, so Part 2 uses a planning figure of 10 hours a week and says on the page that it is ours rather than yours." : "One of the two figures behind the hours in Part 2 and the chart in Part 4. Read as " + num(a.hrs) + " hours a week.";
+      else if(q.id === "goal" && a.v === "none") route = "Nothing filtered. You have not settled on a goal, so Part 4 says so and runs the order on your worst answer alone.";
+      else if(q.id === "goal") route = "Quoted at the top of Part 4. Every phase is filtered through it, and it is the one thing that can change the order of the plan.";
+    }
+    if(q.id === "worry") route = "Quoted once, in Part 4, as your own read on where the next problem comes from, and it decides what the second caveat in Part 3 says about AI. It never changed a score.";
+    h.push('<div class="rec"><div class="tp">'+tp+'</div><div class="qq">In answer to: '+esc(q.q)+'</div><div class="aa">&ldquo;'+esc(label)+'&rdquo;</div>');
+    if(a.own) h.push('<div class="aa" style="font-size:14px;font-weight:400;color:var(--mute)">You added: &ldquo;'+esc(a.own)+'&rdquo;</div>');
+    h.push('<div class="rt">'+esc(route)+'</div></div>');
+  });
+  h.push('<p class="note" style="margin-top:16px">Nothing you told us was decorative. If an answer is not listed above, it was not asked.</p>');
+  h.push('</div></div>');
+  return h.join("");
+}
+
+function appendix(m){
+  var G = [
+    ["The Exposure Window","The free check that comes before anything paid. It scores how long your environment goes unmeasured, how much of it is watched, what order the work happens in and whether you can prove any of it, then names the part of NopalCyber that closes each gap. It is not a scan and it never touched your environment."],
+    ["The window itself","The days between one measurement of your environment and the next. This report treats a measurement as current for about thirty days and counts every day beyond that, because that is the point at which your newest evidence stops describing what you run."],
+    ["The five parts","Part 1 diagnoses at area level. Part 2 counts the window and prices the one part of it you priced yourself. Part 3 goes answer by answer and maps every gap to the thing that closes it. Part 4 sequences the plan. Part 5 shows the working."],
+    ["The verdict bands","Hoping you're secure (under 4) means nothing in place would tell you if something had happened. Secure on test day (4 to 6) means the picture was true when it was taken. Watched most of the time (6 to 8) means broadly covered with known gaps. Knowing you're secure (8 or above) means the measurement never stops. Your band comes from your weakest area, never averaged up."],
+    ["The four areas","Freshness, Coverage, Order of work and Proof. Each scored 1 to 10 from tapped answers, each with anchors saying what a 1 and a 10 look like, and every answer that fed it shown as its own row."],
+    ["Overall security score","The average of your four area scores, shown as a percentage. It answers how you are doing across the board. The verdict deliberately does not use it, because an attacker only has to find the weakest area once."],
+    ["Painkiller or vitamin","Whether this is costing you now or is insurance for later. The printed rule is in Part 1: a weakest area of 5 or below is a painkiller."],
+    ["A gap","Any single answer that scored under 6.5 of 10. Under 4 is High severity, 4 to 6.5 is Medium. Gaps appear once, in Part 3, each next to the thing that closes it."],
+    ["Money figures","The hours come from two figures you supplied. The hourly rate does not: it is a planning figure of ours, labelled as ours wherever it appears, and adjustable. Bands are read at their midpoint and the read as value is shown. This report carries no NopalCyber prices and puts no figure on a breach."],
+    ["The recovery percentage","A planning assumption, not a measured result and not a NopalCyber claim. It defaults well below the 90% false positive reduction NopalCyber publishes, and it applies only to the narrower triage figure, so the plan never rests on a best case."],
+    ["The reference point","A stated planning value of 6.0 of 10, used so your area scores have something to sit against. It is not a measured industry survey and is never presented as one."],
+    ["MXDR, SOCaaS, VAPT, ASM","Managed extended detection and response, a security operations centre run as a service, penetration testing with vulnerability assessment, and attack surface management. Plain descriptions of all of them are in Part 3."],
+    ["NopalCIQ","NopalCyber's patented scoring engine. It turns technical findings across your environment into one number about business risk, continuously. This check does not do that and does not claim to."]
+  ];
+  var h = [];
+  h.push('<div class="sect wash"><div class="rwrap">');
+  h.push('<p class="plabel">Appendix</p><h2>How to read this report</h2>');
+  h.push('<p class="lede">This glossary travels with the report, because reports get forwarded to people who never saw the questions.</p>');
+  G.forEach(function(g){ h.push('<div class="gl"><div class="t">'+esc(g[0])+'</div><div class="d">'+esc(g[1])+'</div></div>'); });
+  h.push('<p class="note" style="margin-top:18px">Every month on the current way of working spends about <span class="Lmonthly">'+money(m.monthly)+'</span> again. An estimate, from your own figures.</p>');
+  h.push('</div></div>');
+  return h.join("");
+}
+
+function ctaHTML(m){
+  var h = [];
+  h.push('<div class="cta"><div class="rwrap">');
+  h.push('<h2>The next step is a working session, not a sales call</h2>');
+  h.push('<p>Your environment as it runs today on one side of the table, and the version where the measurement does not stop on the other. Bring the people who actually work the alerts, not only the person who reports on them. Bring this report.</p>');
+  h.push('<div class="acts">');
+  h.push('<button class="btn amber" id="a_book" type="button">Book the working session</button>');
+  h.push('<button class="btn alt" id="a_dl" type="button">Download this report</button>');
+  h.push('<button class="btn alt" id="a_print" type="button">Print it</button>');
+  h.push('<button class="btn alt" id="a_mail" type="button">Email me this report</button>');
+  h.push('<button class="btn alt" id="a_wa" type="button">Send on WhatsApp</button>');
+  h.push('<button class="btn alt" id="a_again" type="button">Start again</button>');
+  h.push('</div></div></div>');
+  h.push('<div class="ribbon"><div class="rwrap"><span class="tag">'+(CFG.live?"Live build":"Demo preview")+'</span>');
+  h.push('<p><b>Honest by design, even where it costs the sale.</b> Every money figure above is computed from numbers you supplied and every input is adjustable. Scores come only from tapped answers. Typed answers are quoted and never scored. An assumption is labelled as an assumption wherever it appears. No prices appear anywhere in this report, no figure is put on a breach, and where your answers say a parallel run is the honest test rather than a switch, the report says that instead.</p>');
+  h.push('<p><b>What is real in this build and what is not.</b> Download saves a copy of this page as it currently stands. Print uses your browser. Email opens a draft in your own mail app. WhatsApp opens a real share. The booking button opens nopalcyber.com. '+(CFG.live ? ('Your answers were sent to the '+esc(CFG.org)+' team when this page opened' + (CFG.email ? ', and a copy was emailed to them.' : '.')) : 'Nothing has been sent anywhere, because this copy is running as a standalone file rather than on a server.')+'</p>');
+  h.push('</div></div>');
+  return h.join("");
+}
+
+/* ---------------- live recalc ---------------- */
+var M = null;
+function setAll(cls, val){
+  var n = document.getElementsByClassName(cls);
+  for(var i=0;i<n.length;i++) n[i].textContent = val;
+}
+function updateLive(){
+  recalc(M);
+  setAll("Lcost", money(M.cost));
+  setAll("Lnoiseh", num(M.noiseHours));
+  setAll("Lhoursyear", num(M.hoursYear));
+  setAll("Lmonthly", money(M.monthly));
+  setAll("Lhrs", num(M.hrs));
+  setAll("Lrate", money(M.rate));
+  setAll("Lnoisepc", pct(M.noise));
+  setAll("Ldays", num(M.noiseHours/7.5));
+  setAll("Lsaved", money(M.saved90));
+  setAll("Lleft", money(M.left90));
+  setAll("Lrecov", Math.round(M.recov*100) + "%");
+  var cum = [0.5,0.75,1];
+  for(var i=0;i<3;i++) setAll("Lp"+(i+1), money(M.cost*M.recov*cum[i]));
+  var c = $("chart"); if(c) c.innerHTML = chartSVG(M);
+}
+function bindLevers(){
+  var map = [
+    ["lv_hrs", function(v){ M.hrs = v; }, function(v){ return num(v)+" h"; }],
+    ["lv_noise", function(v){ M.noise = v/100; }, function(v){ return v+"%"; }],
+    ["lv_rate", function(v){ M.rate = v; }, function(v){ return money(v); }],
+    ["lv_recov", function(v){ M.recov = v/100; }, function(v){ return v+"%"; }]
+  ];
+  map.forEach(function(l){
+    var n = $(l[0]); if(!n) return;
+    n.addEventListener("input", function(){
+      var v = parseFloat(this.value);
+      l[1](v);
+      var o = $(l[0]+"_o"); if(o) o.textContent = l[2](v);
+      updateLive();
+    });
+  });
+}
+function bindActions(){
+  var goes = document.querySelectorAll("[data-go]");
+  for(var i=0;i<goes.length;i++){
+    (function(b){ b.addEventListener("click", function(){ var t = $(b.getAttribute("data-go")); if(t) t.scrollIntoView({behavior:"smooth"}); }); })(goes[i]);
+  }
+  var subj = "The Exposure Window " + M.co;
+  var body = "The Exposure Window, prepared for " + M.full + " at " + M.co + ".\n\n"
+    + "Verdict: " + (M.weak ? M.weak.nm + " at " + one(M.weak.score) + " of 10 (" + M.band.nm + ")" : "not scored, every scored question came back as not sure") + ".\n"
+    + "Days a year with no fresh measurement: " + (M.gapdays === null ? "not known" : num(M.gapdays)) + ".\n"
+    + "Alert time ending in nothing: " + num(M.noiseHours) + " hours a year, about " + money(M.cost) + ".\n"
+    + "Gaps found: " + M.gaps.length + ".\n"
+    + "Answers not known: " + M.unknowns.length + ".";
+  $("a_book").addEventListener("click", function(){ window.open("https://www.nopalcyber.com/contact","_blank"); });
+  $("a_print").addEventListener("click", function(){ window.print(); });
+  $("a_mail").addEventListener("click", function(){ window.location.href = "mailto:" + encodeURIComponent(M.email) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body); });
+  $("a_wa").addEventListener("click", function(){ window.open("https://wa.me/?text=" + encodeURIComponent(body), "_blank"); });
+  $("a_again").addEventListener("click", function(){ S.ans = {}; S.i = 0; show("home"); setHero(214); });
+  $("a_dl").addEventListener("click", downloadReport);
+}
+function downloadReport(){
+  var clone = document.documentElement.cloneNode(true);
+  var strip = clone.querySelectorAll(".levers, .acts, .top, #home, #quiz, .ctl, script");
+  for(var i=0;i<strip.length;i++) strip[i].parentNode.removeChild(strip[i]);
+  var blob = new Blob(["<!DOCTYPE html>" + clone.outerHTML], {type:"text/html"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "The-Exposure-Window-" + M.co.replace(/[^A-Za-z0-9]+/g,"-") + ".html";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function buildReport(){
+  M = recalc(compute());
+  $("report").innerHTML = headHTML(M) + part1(M) + part2(M) + part3(M) + part4(M) + part5(M) + appendix(M) + ctaHTML(M);
+  show("report");
+  bindLevers(); bindActions();
+  sendLead(M);
+}
+
+/* ---------------- boot ---------------- */
+var BOOTED=false;
+function boot(){
+  if(BOOTED) return; BOOTED=true;
+  loadConfig();
+  initHero();
+  $("start").addEventListener("click", startQuiz);
+  $("topstart").addEventListener("click", startQuiz);
+  $("next").addEventListener("click", advance);
+  $("back").addEventListener("click", function(){ if(S.i > 0){ S.i--; renderQ(); } });
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+</script>
+
+</body>
+</html>
