@@ -45,6 +45,10 @@ a{color:var(--blue-lo)}
 .mark .wm i{color:var(--amber);font-style:normal}
 .top .sp{flex:1}
 .top .by{color:var(--mute2);font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.pnav{display:flex;gap:2px;flex-wrap:wrap}
+.pnav button{background:transparent;border:0;color:#9AA2B1;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:7px 9px;border-radius:2px}
+.pnav button:hover{color:var(--amber);background:#181B21}
+@media (max-width:900px){.pnav{display:none}}
 .btn{border:0;border-radius:2px;background:var(--blue);color:#fff;padding:11px 20px;font-weight:600;font-size:14px;letter-spacing:.02em}
 .btn:hover{background:#2E5BD4}
 .btn.alt{background:transparent;color:#fff;border:1px solid #40454F}
@@ -188,12 +192,12 @@ h3.blk{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transf
 .sum li:last-child{margin-bottom:0}
 .sum li b{font-weight:700}
 
-.walk{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
-.wstop{border:1px solid var(--line);background:#0F1116;color:#DDE1E8;border-radius:3px;padding:14px;text-align:left}
+.walk{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
+.wstop{border:1px solid var(--wash2);background:#fff;color:var(--ink);border-radius:3px;padding:14px;text-align:left}
 .wstop:hover{border-color:var(--amber)}
-.wstop .n{font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:.14em}
+.wstop .n{font-family:var(--mono);font-size:10px;color:var(--amber-lo);letter-spacing:.14em;text-transform:uppercase}
 .wstop .t{font-size:14px;font-weight:600;margin:6px 0 4px}
-.wstop .m{font-family:var(--mono);font-size:10.5px;color:#7C8494;letter-spacing:.1em}
+.wstop .m2{font-size:12.5px;color:var(--mute);line-height:1.4}
 
 .sums{display:grid;gap:10px;margin-top:14px}
 .line{display:flex;gap:14px;align-items:baseline;padding:11px 14px;border:1px solid var(--wash2);border-radius:2px;background:#fff;font-size:14.5px}
@@ -307,8 +311,17 @@ h3.blk{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transf
       <svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M2 2h13l5 5v17H7l-5-5V2z" fill="none" stroke="#E89B3C" stroke-width="2"/><path d="M6 19V6l10 13V6" fill="none" stroke="#fff" stroke-width="2"/></svg>
       <span class="wm">Nopal<i>Cyber</i></span>
     </div>
+    <span class="by">Always know what&rsquo;s at risk</span>
     <span class="sp"></span>
-    <span class="by">The Exposure Window</span>
+    <nav class="pnav hid" id="pnav">
+      <button type="button" data-go="p1">1 &middot; Diagnosis</button>
+      <button type="button" data-go="p2">2 &middot; Cost</button>
+      <button type="button" data-go="p3">3 &middot; Fix map</button>
+      <button type="button" data-go="p4">4 &middot; Plan</button>
+      <button type="button" data-go="p5">5 &middot; Receipts</button>
+    </nav>
+    <button class="btn sm alt hid" id="topprint" type="button">Print</button>
+    <button class="btn sm alt hid" id="topdl" type="button">Download this report</button>
     <button class="btn sm" id="topstart" type="button">Start the check</button>
   </div>
 </header>
@@ -938,6 +951,8 @@ function compute(){
   m.rate = 95;
   m.hrsLabel = pick("hrs").t || "";
   m.noiseLabel = pick("p2").t || "";
+  m.hrs0 = m.hrs; m.noise0 = m.noise;
+  m.ref = (m.co.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,6) || "CHECK");
   m.recov = 0.30;
 
   m.stack = pick("lane").stack || "own";
@@ -993,188 +1008,151 @@ function pct(x){ return Math.round(x*100) + "%"; }
 function headHTML(m){
   var d = new Date();
   var when = d.getDate() + " " + ["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()] + " " + d.getFullYear();
+  m.when = when;
   var h = [];
   h.push('<div class="rhead"><div class="rwrap">');
-  h.push('<p class="eyebrow">NopalCyber &middot; a free check</p>');
+  h.push('<p class="eyebrow">The Exposure Window &middot; '+esc(m.ref)+'</p>');
   h.push('<h1>The Exposure Window</h1>');
-  h.push('<p class="sub">What happens between your security tests</p>');
   h.push('<p class="cli">Prepared for '+esc(m.full)+' at '+esc(m.co)+' &nbsp;&middot;&nbsp; '+esc(m.lane.seat)+' &nbsp;&middot;&nbsp; '+when+'</p>');
   if(!m.weak){
     h.push('<div class="scorebig"><span class="n">Not scored</span></div>');
     h.push('<p class="lede" style="color:#B9BFCB">You answered not sure to every scored question, so this report has nothing to score and is not going to invent a verdict. That is a real answer and it is worth writing down: nobody at '+esc(m.co)+' can currently say what is being watched or how fresh the picture is. Everything below still stands, because it runs on what you did tell us.</p>');
     return h.join("") + walkHTML(m);
   }
-  h.push('<div class="scorebig"><span class="n">'+one(m.weak.score)+'</span><span class="of">of 10 &middot; your weakest of '+(m.scored.length===4?"four":m.scored.length+" scored")+' areas</span></div>');
+  h.push('<div class="scorebig"><span class="n">'+one(m.weak.score)+'</span><span class="of">of 10 &middot; weakest area</span></div>');
   h.push('<div class="vname">'+esc(m.band.nm)+'</div>');
   h.push('<p class="lede" style="color:#B9BFCB">'+esc(m.band.mean)+' Your weakest area is '+esc(m.weak.nm)+' at '+one(m.weak.score)+' of 10, and the verdict follows that number rather than the average, because the whole of your security runs at the speed of the part nobody is covering.</p>');
 
   h.push('<div class="strip">');
-  BANDS.forEach(function(b){
+  BANDS.slice().reverse().forEach(function(b){
     var here = (b === m.band);
     h.push('<div class="sb'+(here?" here":"")+'">');
-    h.push('<div class="r">'+(here ? "You are here &middot; "+one(m.weak.score) : b.r.charAt(0).toUpperCase()+b.r.slice(1))+'</div>');
+    h.push('<div class="r">'+(here ? "You &middot; "+one(m.weak.score)+" &nbsp;&middot;&nbsp; "+b.r : b.r.charAt(0).toUpperCase()+b.r.slice(1))+'</div>');
     h.push('<div class="n">'+esc(b.nm)+'</div>');
     h.push('<div class="m">'+esc(b.mean)+'</div>');
     h.push('</div>');
   });
   h.push('</div>');
-  h.push('<p class="note" style="color:#7C8494;margin-top:12px;max-width:78ch">All four bands are shown, each with what it means rather than only its range, and your place is marked. Set by your weakest area, never by your average. The fuller version, with who sits in each band and how far you are from the next one up, is inside Part 1.</p>');
+  h.push('<p class="note" style="color:#7C8494;margin-top:12px;max-width:78ch">Set by your weakest area, never by your average. All four bands are shown with what each one means, and your place is marked. Who tends to sit in each band, plus how far you are from the next one up, is in the ladder inside Part 1.</p>');
   return h.join("") + walkHTML(m);
 }
 
 function walkHTML(m){
   var h = [];
-  h.push('<h3 class="blk" style="color:#8A91A0">A 14 minute walkthrough</h3>');
-  h.push('<p class="note" style="color:#8A91A0;max-width:70ch">Short on time, or going through this with somebody else? Five stops, in the order the conversation usually runs. Nothing is hidden or removed, this is just a path through it.</p>');
-  h.push('<div class="walk">');
-  [["1","The verdict","2 min","p1"],["2","What the window costs","3 min","p2"],["3","Every gap, and its fix","5 min","p3"],["4","The first 90 days","2 min","p4"],["5","Where every answer went","2 min","p5"]].forEach(function(w){
-    h.push('<button class="wstop" type="button" data-go="'+w[3]+'"><span class="n">'+w[0]+'</span><div class="t">'+w[1]+'</div><div class="m">'+w[2]+'</div></button>');
-  });
-  h.push('</div>');
   h.push('</div></div>');
 
   h.push('<div class="sect"><div class="rwrap">');
-  h.push('<p class="note" style="max-width:80ch;margin-bottom:16px">Every part below opens with one plain sentence saying what it is and what unit it works in, so you can drop in anywhere and still know what you are looking at.</p>');
   h.push('<div class="box tint"><h4>What this check is, in one line</h4>');
-  h.push('<p>NopalCyber protects companies by testing them from the outside and watching them from the inside. This check scores how long your environment goes without being measured, what changes land in that time, how much of your team\'s week is spent on alerts that turn out to be nothing, and it names the part of NopalCyber accountable for closing each gap. It is free, it takes about three minutes, it involves no scan and no access to anything of yours, and it commits you to nothing.</p>');
-  h.push('<p>It is also not NopalCIQ. That is NopalCyber\'s own scoring platform and it measures your real environment continuously. This sits in front of it and tells you whether the gap between measurements is where your problem actually is.</p>');
-  h.push('<p class="note">'+(CFG.live ? 'Your answers reached the '+esc(CFG.org)+' team when this report opened, which is the trade the first screen described.' : 'This build is running as a standalone file, so your answers have reached this page and nowhere else.')+' Use <b>Download this report</b> at the end to keep a copy. Figures are in US dollars, and nothing anywhere in this report is converted from another currency.</p>');
-  h.push('</div></div></div>');
+  h.push('<p>NopalCyber tests companies from the outside and watches them from the inside. This check scores how long your environment goes without being measured, how much of it is watched, what order the work happens in and whether you can prove any of it, prices the alert time that ends in nothing in your own figures, and names the part of NopalCyber accountable for closing each gap. It is a free check, not a scan and not an install, and it commits you to nothing.</p>');
+  h.push('<p class="note">'+(CFG.live ? 'Your details have reached the '+esc(CFG.org)+' team.' + (CFG.email ? '' : ' Email delivery is not switched on in this build, so nothing has been sent to your inbox:') + ' use <b>Download this report</b> at the end to keep a copy.' : 'This build is running as a standalone file, so your answers have reached this page and nowhere else. Use <b>Download this report</b> at the end to keep a copy.')+' Figures are in US dollars, because this check is built for the United States operation, and nothing anywhere is converted.</p>');
+  h.push('</div>');
+
+  h.push('<div class="walk">');
+  [["Part 1","2 min","The diagnosis","Four areas scored, the verdict, and where you sit.","p1"],
+   ["Part 2","3 min","The cost","The number, the printed sum, and live levers to test it.","p2"],
+   ["Part 3","4 min","The fix map","Every gap matched to the part of NopalCyber that owns it.","p3"],
+   ["Part 4","2 min","The plan","The first 90 days, sequenced, with the trajectory.","p4"],
+   ["Part 5","2 min","The receipts","Where every answer went. Check the working.","p5"]].forEach(function(w){
+    h.push('<button class="wstop" type="button" data-go="'+w[4]+'"><span class="n">'+w[0]+' &middot; '+w[1]+'</span><div class="t">'+w[2]+'</div><div class="m2">'+w[3]+'</div></button>');
+  });
+  h.push('</div>');
+  h.push('<p class="note" style="margin-top:12px;max-width:80ch">Short on time, or going through this with somebody? Five stops, about thirteen minutes, in the order the conversation actually runs. Nothing is hidden behind a summary: the cards above are the path through it.</p>');
+  h.push('</div></div>');
   return h.join("");
 }
 
 function part1(m){
   var h = [];
   h.push('<div class="sect" id="p1"><div class="rwrap">');
-  h.push('<p class="plabel">Part 1 &middot; the diagnosis</p><h2>Where your security actually stands</h2>');
-  h.push('<p class="lede">Four areas, each scored 1 to 10 from the answers you tapped. This part works at area level. Part 3 goes down to the individual answer. The verdict follows your weakest area rather than the average, because an attacker only has to find the weakest one and averaging it away is how it stays invisible.</p>');
+  h.push('<p class="plabel">Part 1</p><h2>The diagnosis</h2>');
+  h.push('<p class="lede">Four areas, each scored 1 to 10 from the answers you tapped. The verdict follows your weakest area, never the average. That is not a scoring quirk: the part nobody is watching is the one the next problem comes through, so the least controlled area is where the work starts.</p>');
 
-  /* 15 seconds */
   if(!m.weak){
-    h.push('<div class="box riskb"><h4>Nothing here could be scored</h4><p>Every scored question came back as not sure. That is a real answer and this report is not going to turn it into a number. What it tells you, and it is worth writing down: nobody could say today what is being watched, how fresh the picture is, or what would be worked first. Part 2 still stands, and so does the fix map, because both run on things you did tell us.</p></div>');
+    h.push('<div class="box riskb"><h4>Nothing here could be scored</h4><p>Every scored question came back as not sure. That is a real answer and this report is not going to turn it into a number. What it tells you is worth writing down: nobody could say today what is being watched, how fresh the picture is, or what would be worked first. Part 2 still stands, and so does the fix map, because both run on things you did tell us.</p></div>');
     h.push('</div></div>');
     return h.join("");
   }
-  h.push('<h3 class="blk">Your position in 15 seconds</h3>');
+
+  /* 15 seconds */
+  h.push('<h3 class="blk">Your diagnosis in 15 seconds</h3>');
   h.push('<div class="sum"><ul>');
-  if(m.gapdays === null){
-    h.push('<li>You did not know how often your environment is tested, so this report counts <b>no days</b> against you. Not knowing is the finding here, and it is the first thing worth resolving.</li>');
-  } else if(m.gapdays > 0){
-    h.push('<li>You spend <b>'+num(m.gapdays)+' days a year</b> with no fresh measurement of your own environment'+(m.changes!==null?', and roughly <b>'+num(m.changes)+' changes</b> land in those days':'')+'. The arithmetic is printed in Part 2.</li>');
-  } else {
-    h.push('<li>You told us testing never stops, so this report counts <b>no days</b> against you on freshness. That is unusual, and the rest of the report is written on the assumption it is true.</li>');
-  }
-  h.push('<li>Alerts that end with no action needed take up an estimated '+sp("Lnoiseh",num(m.noiseHours))+' hours a year, which is worth '+sp("Lcost",money(m.cost))+' at our planning rate of '+sp("Lrate",money(m.rate))+' an hour. Both hour figures are yours, the rate is ours, and all three are adjustable.</li>');
-  h.push('<li>Your weakest scored area is <b>'+esc(m.weak.nm)+'</b> at '+one(m.weak.score)+' of 10, which lands in <b>'+esc(m.band.nm)+'</b>.</li>');
-  if(m.unknowns.length) h.push('<li><b>'+m.unknowns.length+' answers you did not know.</b> They are not scored and not held against you. They are listed further down, because not knowing is its own finding.</li>');
-  h.push('<li><b>'+m.gaps.length+' gaps found.</b> Each one is named in your own words and matched to the thing that closes it in Part 3.</li>');
-  h.push('<li>This is a <b>'+(m.painkiller?"painkiller":"vitamin")+'</b>: '+(m.painkiller?"it is costing you now, not insurance for later":"nothing is failing, so this strengthens a position that is already sound")+'. The rule is printed further down.</li>');
-  h.push('<li>Everything below is filtered through the goal you picked: <b>'+esc(m.goal.t)+'</b></li>');
+  h.push('<li>Standing still costs an estimated '+sp("Lcost",money(m.cost))+' a year in team time spent on alerts that end in nothing, from your own figures. The arithmetic is printed in full in Part 2.</li>');
+  h.push('<li>Your weakest of four areas is <b>'+esc(m.weak.nm)+'</b> at '+one(m.weak.score)+' of 10, which lands in <b>'+esc(m.band.nm)+'</b>.</li>');
+  h.push('<li>This is a <b>'+(m.painkiller?"painkiller":"vitamin")+'</b>: '+(m.painkiller?"it is costing you now, not insurance for later":"nothing is failing, so this strengthens a position that is already sound")+'. Both terms are defined below.</li>');
+  h.push('<li><b>'+m.gaps.length+' gaps found</b>, each one named and matched to its fix in Part 3.</li>');
+  if(m.unknowns.length) h.push('<li><b>'+m.unknowns.length+(m.unknowns.length===1?' answer came':' answers came')+' back as not sure.</b> Not scored and not held against you, and Part 5 shows exactly where '+(m.unknowns.length===1?'it':'each one')+' stopped.</li>');
+  h.push('<li>The days you go unmeasured are counted in Part 2 and deliberately never turned into a breach figure. The reason is printed there.</li>');
+  h.push('<li>Everything below is built around your stated goal: <b>'+esc(m.goal.t)+'</b></li>');
   h.push('</ul></div>');
 
   /* tiles */
   h.push('<h3 class="blk">The numbers behind that verdict, one line each</h3>');
   h.push('<div class="tiles">');
-  h.push('<div class="tile hi"><div class="lab">Days a year with no fresh measurement</div><div class="val">'+(m.gapdays===null?"Not known":num(m.gapdays))+'</div><div class="sub">'+(m.gapdays===null?"You did not know your testing cadence, so nothing is counted.":"From your testing cadence. Counted, never priced.")+'</div></div>');
-  h.push('<div class="tile"><div class="lab">Changes landing in those days</div><div class="val">'+(m.changes===null?"Not known":num(m.changes))+'</div><div class="sub">'+(m.changes===null?"One of the two figures behind it was not known.":"Your own change rate, applied to the days above.")+'</div></div>');
-  h.push('<div class="tile"><div class="lab">Triage hours a year that end in nothing</div><div class="val '+"Lnoiseh"+'">'+num(m.noiseHours)+'</div><div class="sub">Your hours, your own read on what is noise.</div></div>');
-  h.push('<div class="tile hi"><div class="lab">What those hours cost at our planning rate</div><div class="val '+"Lcost"+'">'+money(m.cost)+'</div><div class="sub">A year. Not a NopalCyber price and not a quote.</div></div>');
-  h.push('<div class="tile"><div class="lab">Gaps found</div><div class="val">'+m.gaps.length+'</div><div class="sub">Answers scoring under 6.5. All named in Part 3.</div></div>');
-  h.push('<div class="tile"><div class="lab">Overall security score</div><div class="val">'+pct(m.overall/10)+'</div><div class="sub">The average of your scored areas. The verdict does not use it.</div></div>');
+  h.push('<div class="tile hi"><div class="lab">Annual cost of standing still</div><div class="val Lcost">'+money(m.cost)+'</div><div class="sub">Computed in Part 2. Your hours, our rate.</div></div>');
+  h.push('<div class="tile"><div class="lab">Security control score</div><div class="val">'+pct(m.overall/10)+'</div><div class="sub">The average of your four area scores. 70% and above is strong.</div></div>');
+  h.push('<div class="tile"><div class="lab">Weakest area</div><div class="val">'+esc(m.weak.nm)+'</div><div class="sub">'+one(m.weak.score)+' of 10. The verdict is set here, never by the average.</div></div>');
+  h.push('<div class="tile"><div class="lab">Gaps found</div><div class="val">'+m.gaps.length+'</div><div class="sub">Answers scoring under 6.5. Every one is named and fixed in Part 3.</div></div>');
+  h.push('<div class="tile"><div class="lab">Hours a week on alerts</div><div class="val Lhrs">'+num(m.hrs)+'</div><div class="sub">'+(m.hrsAssumed?"You did not know, so this is a planning figure of ours.":"Your tapped band, read as its stated value.")+'</div></div>');
+  h.push('<div class="tile hi"><div class="lab">Cost of that time per hour</div><div class="val Lrate">'+money(m.rate)+'</div><div class="sub">Our planning rate, not your figure. The lever in Part 2 sets it to yours.</div></div>');
   h.push('</div>');
 
   /* ladder */
-  h.push('<h3 class="blk">Where you sit, and how far the next band is</h3>');
-  h.push('<p class="note" style="max-width:74ch">Four bands. The strip says what each one means, this ladder says who tends to sit there. Your place is set by your weakest area, never by your average. A 10 does not exist in practice, and the gap to it is what the plan in Part 4 sets out to close.</p>');
+  h.push('<h3 class="blk">Where you sit: the scale, who sits on each rung, and your place on it</h3>');
+  h.push('<p class="note" style="max-width:78ch">The same four bands as the strip at the top. The strip says what each band means; this ladder adds who tends to sit there and how far you are from the next rung up. A 10 does not exist: the gap to 10 is the gap the plan in Part 4 closes.</p>');
   h.push('<div class="bands">');
-  BANDS.forEach(function(b, ix){
+  BANDS.forEach(function(b){
     var cls = "band" + (b === m.band ? " here" : "") + (m.nextBand && b === m.nextBand ? " next" : "");
     h.push('<div class="'+cls+'">');
-    h.push('<div class="r">'+(b === m.band ? "You are here &middot; "+one(m.weak.score) : b.r)+'</div>');
+    h.push('<div class="r">'+(b === m.band ? "You are here &middot; "+one(m.weak.score)+" &nbsp;&middot;&nbsp; "+b.r : b.r)+'</div>');
     h.push('<div class="n">'+esc(b.nm)+'</div>');
-    h.push('<div class="m">'+esc(b.mean)+'</div>');
     h.push('<div class="w">'+esc(b.who)+'</div>');
     if(m.nextBand && b === m.nextBand){
-      h.push('<div class="w">The next rung up. You are '+one(m.nextBand.min - m.weak.score)+' points on '+esc(m.weak.nm)+' from here.</div>');
+      h.push('<div class="w">The next rung up starts at '+m.nextBand.min+'. You are '+one(m.nextBand.min - m.weak.score)+' points on '+esc(m.weak.nm)+' from it.</div>');
     }
     h.push('</div>');
   });
   h.push('</div>');
 
   /* areas */
-  h.push('<h3 class="blk">The four areas, each scored from your own answers</h3>');
-  h.push('<p class="note" style="max-width:78ch">Each area runs 1 to 10 and says what a 1 and a 10 look like, so the number has something to mean. Under each one, every answer that fed it is shown as its own row with its own score, so nothing is averaged out of sight. The shaded band on each bar marks 4 to 7, which is where most companies land. Each card also shows the distance to the reference point, which is a stated planning value of 6.0 rather than a measured industry survey.</p>');
+  h.push('<h3 class="blk">Four areas: each one, scored from your answers</h3>');
+  h.push('<p class="note" style="max-width:80ch">Each area runs 1 to 10 and states what a 1 and a 10 look like, so the number has something to mean. Under each area, every answer that fed it is shown as its own scored row, so nothing is averaged out of sight. The shaded band on each bar marks 4 to 7, where most companies land: below it is a live gap, above it is genuinely strong.</p>');
   h.push('<div class="areas">');
   m.areas.forEach(function(a){
     h.push('<div class="area">');
-    if(a === m.weak) h.push('<span class="wkbadge">Weakest area</span>');
-    h.push('<div class="hd"><div><div class="nm">'+esc(a.nm)+'</div><div class="tagline">'+esc(a.tag)+'</div></div><div class="sc">'+(a.score===null?"n/a":one(a.score))+'</div></div>');
+    if(a === m.weak) h.push('<span class="wkbadge">Weakest</span>');
+    h.push('<div class="hd"><div><div class="nm">'+esc(a.nm)+'</div><div class="tagline">'+esc(a.tag)+'</div></div><div class="sc">'+(a.score===null?"n/a":one(a.score)+' of 10')+'</div></div>');
     h.push('<div class="bar"><span class="zone"></span><i style="width:'+(a.score===null?0:Math.round(a.score*10))+'%"></i></div>');
     if(a.score === null){
       h.push('<div class="anch">Not scored. You did not know either answer here, so this area carries no number and no verdict.</div>');
-    } else {
-      var dlt = a.score - m.ref;
-      h.push('<div class="anch">'+(dlt>=0?"+":"")+one(dlt)+' against the reference point'+(a.known===1?", from the one answer you knew":"")+'</div>');
     }
     h.push('<div class="anch"><b>1 looks like:</b> '+esc(a.low)+'</div>');
     h.push('<div class="anch"><b>10 looks like:</b> '+esc(a.high)+'</div>');
     h.push('<div class="rows">');
     a.rows.forEach(function(r){
-      h.push('<div class="row"><span class="s">'+(r.s===null?"n/a":one(r.s))+'</span><div class="q">'+esc(r.q)+'</div><div class="a">You answered: '+esc(r.a)+'</div></div>');
+      h.push('<div class="row"><span class="s">'+(r.s===null?"n/a":one(r.s))+'</span><div class="q">'+esc(r.q)+'</div><div class="a">from your answer: &ldquo;'+esc(r.a)+'&rdquo;</div></div>');
     });
     h.push('</div></div>');
   });
   h.push('</div>');
 
-  /* in their own words */
-  if(m.voices.length){
-    h.push('<h3 class="blk">What you told us, in your own words</h3>');
-    h.push('<p class="note" style="max-width:76ch">Everything you typed, quoted word for word, next to the question it answered. None of it changed a score. It is here because the numbers above say how bad something is and these say what it actually feels like, and the second one is the part that gets forgotten by the time anybody does something about it.</p>');
-    h.push('<div class="box tint">');
-    m.voices.forEach(function(v){
-      h.push('<div class="voice"><div class="vq">'+esc(v.q)+'</div><div class="vt">&ldquo;'+esc(v.t)+'&rdquo;</div></div>');
-    });
-    h.push('</div>');
-  }
-
-  /* what you did not know */
-  if(m.unknowns.length){
-    h.push('<h3 class="blk">What you did not know, and why that matters</h3>');
-    h.push('<div class="box riskb"><p>'+m.unknowns.length+' of the eight scored questions came back as not sure. None of them is scored and none is held against you, because a guess would have moved a number in this report and we would rather have the blank.</p><ul>');
-    m.unknowns.forEach(function(u){ h.push('<li>'+esc(u.row.q)+' &nbsp;&middot;&nbsp; '+esc(u.area.nm)+'</li>'); });
-    h.push('</ul><p>Worth saying plainly: on the ones above, the answer is not currently knowable inside your business without somebody going to look. That is usually the finding, not the gap you were expecting.</p></div>');
-  }
-
   /* painkiller */
-  if(!m.weak){
-    h.push('<p class="note" style="margin-top:26px">Nothing scored, so there is no verdict, no gap list and no plan to sequence. Part 2 still holds, because it runs on figures rather than scores.</p>');
-    h.push('</div></div>');
-    return h.join("");
-  }
-  h.push('<h3 class="blk">Painkiller or vitamin</h3>');
+  h.push('<h3 class="blk">Painkiller or vitamin: is this costing you now, or insurance for later?</h3>');
   h.push('<div class="box '+(m.painkiller?"riskb":"goodb")+'">');
-  h.push('<h4>'+(m.painkiller?"This is a painkiller":"This is a vitamin")+'</h4>');
-  h.push('<p><b>Painkiller:</b> an active weakness spending money or time every month. Fixing it removes a cost you are already paying. <b>Vitamin:</b> nothing is failing, and the work strengthens a position that is already sound.</p>');
-  h.push('<p>The printed rule: a weakest area of 5 or below is a painkiller, above 5 is a vitamin. Yours is a '+(m.painkiller?"painkiller":"vitamin")+', because '+esc(m.weak.nm)+' sits at '+one(m.weak.score)+'.</p>');
+  h.push('<p><b>Painkiller:</b> an active weakness spending money or time every month. Fixing it removes a cost you are already paying.</p>');
+  h.push('<p><b>Vitamin:</b> nothing is failing. The work strengthens a sound position: insurance for later.</p>');
+  h.push('<p>The printed rule: a weakest area of 5 or below is a painkiller, above 5 is a vitamin. Yours is a '+(m.painkiller?"painkiller":"vitamin")+': '+esc(m.weak.nm)+' sits at '+one(m.weak.score)+', so the cost in Part 2 is being spent '+(m.painkiller?"now, not someday":"on a position that is already holding")+'.</p>');
   h.push('</div>');
 
-  /* first move + honest caveat */
-  h.push('<h3 class="blk">Your first move</h3>');
+  /* first move */
+  h.push('<h3 class="blk">Start here &middot; your first move</h3>');
   if(m.moves.length){
     var mv = m.moves[0];
-    h.push('<div class="box amberb"><h4>Start here: '+esc(mv.work)+'</h4>');
-    h.push('<p>One contained piece of work, measured before and after against the figures in Part 2, so the approach proves itself on your own numbers before anything larger gets committed to. The full order, and the one line rule behind it, is at the top of Part 4.</p>');
-    h.push('<p class="note">It comes first because your worst single answer sits in '+esc(mv.area.nm)+'.'+(m.promoted?' Your goal points at that same area, which is why it stays at the front.':'')+'</p></div>');
+    h.push('<div class="box amberb"><h4>'+esc(mv.work)+'</h4>');
+    h.push('<p>One contained piece of work, with a before and after measured against the Part 2 figures, so the approach proves itself on your own numbers before anything bigger is committed. Delivered by '+mv.mods.map(function(k){return esc(MODULES[k].n);}).join(" + ")+'. The order behind this, and the moves that follow it, are in Part 4.</p></div>');
   } else {
-    h.push('<div class="box goodb"><h4>Start here: prove the position you already hold</h4>');
-    h.push('<p>Nothing you told us came in under 6.5, so there is no weakness for this report to attack. The work worth doing is showing the position to the people who keep asking you to, which is where the money and the deals actually sit for a company in your shape.</p></div>');
+    h.push('<div class="box goodb"><h4>Prove the position you already hold</h4><p>Nothing you told us came in under 6.5, so there is no weakness for this report to attack. The work worth doing is showing the position to the people who keep asking you to prove it.</p></div>');
   }
-
-  if(m.laneKey === "msp" || m.stack === "prov" || m.stack === "mix"){
-    h.push('<div class="box" style="margin-top:14px"><h4>And the honest part</h4>');
-    h.push('<p>You already pay somebody for part of this. Nothing in this report asks you to switch on principle, and a report that told you to would be selling rather than advising. The honest test is a parallel look: NopalCyber runs alongside what you have for a fixed period, and either it finds things your current arrangement did not or it does not.'+(m.ctr==="year"?" Your contract is up inside the year, which is the one window where running that test costs you nothing but the time.":(m.ctr==="far"?" Your contract has more than a year to run, so this is a question for the renewal rather than for this quarter, and we would rather say so now than pretend otherwise.":""))+'</p></div>');
-  }
-  h.push('<p class="note" style="margin-top:26px">That is the diagnosis. Next: what the window between measurements actually costs.</p>');
+  h.push('<p class="note" style="margin-top:22px">That is the diagnosis. Next: what standing still costs.</p>');
   h.push('</div></div>');
   return h.join("");
 }
@@ -1182,73 +1160,60 @@ function part1(m){
 function part2(m){
   var h = [];
   h.push('<div class="sect wash" id="p2"><div class="rwrap">');
-  h.push('<p class="plabel">Part 2 &middot; the window</p><h2>What the gap costs, and what it does not</h2>');
-  h.push('<p class="lede">This part works in days, in changes and in money. It uses only the figures you gave us. Nothing here is invented, nothing here is a NopalCyber price, and every step of every sum is printed so you can check it or change it.</p>');
+  h.push('<p class="plabel">Part 2</p><h2>The cost</h2>');
+  h.push('<p class="lede">What the alert queue costs to work over a year while nothing changes. Every figure is computed from numbers you gave, the sum is printed in full, and nothing here is a NopalCyber price.</p>');
 
-  /* the count */
-  h.push('<h3 class="blk">First, the part that is counted rather than priced</h3>');
-  if(m.gapdays === null){
-    h.push('<div class="box riskb"><h4>Nothing is counted here, because you did not know</h4><p>You told us you are not sure how often your environment gets tested from the outside. We are not going to pick a number for you. The honest read is that if nobody can say when it was last tested, the answer is usually longer ago than anyone would like.</p></div>');
-  } else if(m.gapdays > 0){
-    h.push('<div class="box"><div class="bignum amber">'+num(m.gapdays)+' days</div>');
-    h.push('<p style="margin-top:10px">A year, with no fresh measurement of your own environment.</p>');
-    h.push('<div class="sums">');
-    h.push('<div class="line"><span class="k">You said</span><span class="v">'+esc(m.cadence)+'</span></div>');
-    h.push('<div class="line"><span class="k">Read as</span><span class="v">A measurement stays current for about 30 days, so every day beyond that is a day you are working from an older picture</span></div>');
-    if(m.perweek !== null) h.push('<div class="line"><span class="k">You said</span><span class="v">'+esc(m.chgLabel)+', read as about '+(m.perweek>=1?num(m.perweek):m.perweek)+' changes a week</span></div>');
-    h.push('</div>');
-    if(m.changes !== null){
-      h.push('<div class="eq" style="margin-top:14px">'+num(m.gapdays)+' days &divide; 7 &times; '+(m.perweek>=1?num(m.perweek):m.perweek)+' changes a week = <b>'+num(m.changes)+' changes</b> landing in a picture nobody has looked at</div>');
-    } else {
-      h.push('<p class="note" style="margin-top:12px">You did not know how often things change, so nothing is multiplied by anything. The days stand on their own.</p>');
-    }
-    h.push('<p class="note" style="margin-top:12px">This number carries no money and never will. A change is not automatically a risk and we are not going to pretend to know which of yours are. It tells you how much of your environment your newest evidence does not describe.</p>');
-    h.push('</div>');
-  } else {
-    h.push('<div class="box goodb"><h4>Nothing is counted against you here</h4><p>You told us testing never really stops, so there is no window between measurements to count. That is genuinely uncommon, and it means the rest of this report is about the other three areas rather than this one.</p></div>');
-  }
-
-  /* the cost */
-  h.push('<h3 class="blk">Second, the hours, and what they are worth</h3>');
+  /* the number */
+  h.push('<h3 class="blk">The number, and exactly where it came from</h3>');
   h.push('<div class="box">');
   h.push('<div class="sums">');
-  h.push('<div class="line"><span class="k">'+(m.hrsAssumed?"You did not know":"You said")+'</span><span class="v">'+(m.hrsAssumed?'How many hours a week go on alerts, so we use a planning figure of <b class="Lhrs">'+num(m.hrs)+'</b> hours, ours rather than yours':'Your team spends <b>'+esc(m.hrsLabel)+'</b> a week working through alerts, read as <b class="Lhrs">'+num(m.hrs)+'</b> hours a week')+'</span></div>');
-  h.push('<div class="line"><span class="k">'+(m.noiseAssumed?"You did not know":"You said")+'</span><span class="v">'+(m.noiseAssumed?'How many alerts end in nothing, so we use a planning figure of <b class="Lnoisepc">'+pct(m.noise)+'</b>, ours rather than yours':'Of those alerts, <b>'+esc(m.noiseLabel)+'</b> need action, read as <b class="Lnoisepc">'+pct(m.noise)+'</b> of that time ending in nothing')+'</span></div>');
-  h.push('<div class="line"><span class="k">We did not ask</span><span class="v">What an hour of your team\'s time costs. It is the kind of question that makes people guess on a web page, and the guess would then sit under every figure here. We use <b class="Lrate">'+money(m.rate)+'</b> an hour, ours rather than yours, and the lever below sets it to your real number</span></div>');
+  h.push('<div class="line"><span class="k">You said</span><span class="v">'+(m.hrsAssumed?'You did not know how many hours a week go on alerts, so we use a planning figure of <b class="Lhrs">'+num(m.hrs)+'</b> hours: ours, not yours':'Your team spends <b>'+esc(m.hrsLabel)+'</b> a week working through alerts &nbsp;&middot;&nbsp; read as <b class="Lhrs">'+num(m.hrs)+'</b> hours a week')+'</span></div>');
+  h.push('<div class="line"><span class="k">You said</span><span class="v">'+(m.noiseAssumed?'You did not know how many alerts end in nothing, so we use a planning figure of <b class="Lnoisepc">'+pct(m.noise)+'</b>: ours, not yours':'Of those alerts, <b>'+esc(m.noiseLabel)+'</b> need action &nbsp;&middot;&nbsp; read as <b class="Lnoisepc">'+pct(m.noise)+'</b> of that time ending in nothing')+'</span></div>');
+  h.push('<div class="line"><span class="k">We did not ask</span><span class="v">What an hour of that time costs you. It is the kind of question that makes people guess on a web page, and the guess would sit under every figure here. We use <b class="Lrate">'+money(m.rate)+'</b> an hour: a stated planning assumption of ours, not a figure of yours, and its lever is below</span></div>');
   h.push('</div>');
-  h.push('<div class="eq" style="margin-top:14px"><span class="Lhrs">'+num(m.hrs)+'</span> hours &times; 52 weeks &times; <span class="Lnoisepc">'+pct(m.noise)+'</span> = <b class="Lnoiseh">'+num(m.noiseHours)+'</b> hours a year, &times; <span class="Lrate">'+money(m.rate)+'</span> = <b class="Lcost">'+money(m.cost)+'</b></div>');
-  h.push('<div class="bignum amber" style="margin-top:18px"><span class="Lnoiseh">'+num(m.noiseHours)+'</span> hours</div>');
-  h.push('<p style="margin-top:8px">A year, on alerts that ended with nothing to do. Worth <span class="Lcost">'+money(m.cost)+'</span> at the rate above. '+(m.hrsAssumed||m.noiseAssumed?'Some of the inputs are ours because you did not know them, which is said above and again in the receipts.':'Both hour figures are yours, the rate is ours, and all three are adjustable.')+'</p>');
-  h.push('<p class="note">Why one number and not a range. You answered in bands, and multiplying the bottom of two bands together and then the top produces a spread so wide it stops meaning anything. We take the middle of each band and print what we read it as.</p>');
-  h.push('</div>');
-
-  /* levers */
-  h.push('<h3 class="blk">Your figures, adjustable</h3>');
-  h.push('<p class="note">Move any of these and the cost, the phase figures and the chart in Part 4 all update. Nothing is saved, and a downloaded copy keeps whatever you set here.</p>');
-  h.push('<div class="levers">');
-  h.push(lever("lv_hrs","Hours a week on alerts","Across everybody who touches them",1,60,1,m.hrs,"h"));
-  h.push(lever("lv_noise","Share of that time ending in nothing","The alerts that turned out to be harmless",5,95,5,Math.round(m.noise*100),"%"));
-  h.push(lever("lv_rate","Cost of an hour, all in","Our planning rate, not your figure. Set it to yours",30,300,5,m.rate,"$"));
+  h.push('<div class="eq" style="margin-top:14px"><span class="Lhrs">'+num(m.hrs)+'</span> hours &times; 52 weeks &times; <span class="Lnoisepc">'+pct(m.noise)+'</span> = <b class="Lnoiseh">'+num(m.noiseHours)+'</b> hours a year &times; <span class="Lrate">'+money(m.rate)+'</span> = <b class="Lcost">'+money(m.cost)+'</b></div>');
+  h.push('<div class="bignum amber" style="margin-top:18px"><span class="Lcost">'+money(m.cost)+'</span></div>');
+  h.push('<p style="margin-top:8px">A year, on the current way of working. Your figures, our arithmetic, no guarantees. Each band you tapped was read as the single stated value printed beside it, never a hidden range, so this is one checkable number rather than a wide spread. The levers below are how you test it.</p>');
   h.push('</div>');
 
   h.push('<div class="tiles" style="margin-top:16px">');
-  h.push('<div class="tile"><div class="lab">Every month it continues</div><div class="val Lmonthly">'+money(m.monthly)+'</div><div class="sub">Each month nothing changes spends it again.</div></div>');
-  h.push('<div class="tile"><div class="lab">Hours a year on alerts in total</div><div class="val Lhoursyear">'+num(m.hoursYear)+'</div><div class="sub">Before we take out the ones that needed action.</div></div>');
-  h.push('<div class="tile"><div class="lab">Days a year of one person\'s time</div><div class="val Ldays">'+num(m.noiseHours/7.5)+'</div><div class="sub">The same wasted hours, in working days.</div></div>');
+  h.push('<div class="tile"><div class="lab">Per month it continues</div><div class="val Lmonthly">'+money(m.monthly)+'</div><div class="sub">Every month nothing changes spends it again.</div></div>');
+  h.push('<div class="tile"><div class="lab">Hours a year that end in nothing</div><div class="val Lnoiseh">'+num(m.noiseHours)+'</div><div class="sub">Out of '+sp("Lhoursyear",num(m.hoursYear))+' hours a year on alerts in total.</div></div>');
+  h.push('<div class="tile"><div class="lab">Used in Part 4</div><div class="val Lcost">'+money(m.cost)+'</div><div class="sub">The trajectory chart in Part 4 starts from this figure.</div></div>');
+  h.push('</div>');
+
+  /* levers */
+  h.push('<h3 class="blk">Live &middot; test the number: move the levers, the figures follow</h3>');
+  h.push('<p class="note" style="max-width:80ch">The sliders start on the answers you gave. Move them and the two figures below recompute live. The printed working above never changes: it stays exactly as you answered it. Figures are in US dollars throughout and nothing is converted, so set the hourly figure to what an hour actually costs you.</p>');
+  h.push('<div class="levers">');
+  h.push(lever("lv_hrs","Hours a week on alerts","Across everybody who touches them",1,60,1,m.hrs,"h"));
+  h.push(lever("lv_noise","Share of that time ending in nothing","The alerts that turned out to be harmless",5,95,5,Math.round(m.noise*100),"%"));
+  h.push('</div>');
+  h.push('<p class="eyebrow" style="margin-top:16px">Our assumption, not yours &middot; disagree with it here</p>');
+  h.push('<div class="levers">'+lever("lv_rate","Cost of an hour, all in","Salary plus everything on top",30,300,5,m.rate,"$")+'</div>');
+  h.push('<div class="tiles" style="margin-top:14px">');
+  h.push('<div class="tile hi"><div class="lab">A year</div><div class="val Lcost">'+money(m.cost)+'</div><div class="sub">These are the answers you gave.</div></div>');
+  h.push('<div class="tile"><div class="lab">A month</div><div class="val Lmonthly">'+money(m.monthly)+'</div><div class="sub"><button class="btn sm alt" id="lv_reset" type="button" style="margin-top:4px">Reset to your answers</button></div></div>');
+  h.push('</div>');
+
+  /* the other number */
+  h.push('<h3 class="blk">The other number, deliberately never turned into a breach figure</h3>');
+  h.push('<div class="box">');
+  if(m.gapdays === null){
+    h.push('<p>You told us you are not sure how often your environment gets tested from the outside, so nothing is counted here. We are not going to pick a number for you. The honest read is that when nobody can say when it was last tested, the answer is usually longer ago than anyone would like.</p>');
+  } else if(m.gapdays > 0){
+    h.push('<p>You spend <b>'+num(m.gapdays)+' days a year</b> with no fresh measurement of your own environment'+(m.changes!==null?', and about <b>'+num(m.changes)+' changes</b> land in those days':'')+'. You told us '+esc(m.cadence).toLowerCase()+', and a measurement stays current for about 30 days, so every day beyond that is a day you are working from an older picture'+(m.changes!==null?'. '+num(m.gapdays)+' days &divide; 7 &times; '+(m.perweek>=1?num(m.perweek):m.perweek)+' changes a week = '+num(m.changes)+' changes':'')+'.</p>');
+  } else {
+    h.push('<p>You told us testing never really stops, so there is no window between measurements to count. That is genuinely uncommon, and it means the rest of this report is about the other three areas rather than this one.</p>');
+  }
+  h.push('<p>That count is recorded and nothing more is done with it. It will not become a breach figure. Every calculator that produces one is multiplying three numbers nobody can supply from a web form: how likely it is, how far it would spread once inside, and what an hour of downtime or a record of your data is worth to you. A number built on three guesses is worse than no number, because it is the first thing a sceptical reader checks.</p>');
   h.push('</div>');
 
   /* not in the number */
-  h.push('<h3 class="blk">What is deliberately not in this number</h3>');
-  h.push('<div class="box"><p><b>It will not put a price on a breach.</b> Every calculator that does is multiplying three numbers nobody can supply from a web form: how likely it is, how far it would spread once inside, and what an hour of downtime or a record of your data is worth to you. A figure built on three guesses is worse than no figure, because it is the first thing a sceptical reader checks.</p>');
-  h.push('<p>Only your team\'s time is counted. All of the following are real, none of them are in the figure above, because you cannot price them from a web form and we are not going to invent them for you.</p><ul>');
-  h.push('<li>The alert that was real, opened at the end of a long list of harmless ones, and closed quickly because the last forty were nothing.</li>');
-  h.push('<li>The deal that waited while somebody assembled an answer to a security questionnaire.</li>');
-  h.push('<li>The overnight hours, where the cost is not time spent but time available to somebody else.</li>');
-  h.push('<li>The senior person pulled into an incident, which nobody logs against anything.</li>');
-  h.push('<li>The insurance and contractual questions that get harder to answer every year.</li>');
-  h.push('</ul>');
+  h.push('<h3 class="blk">What is deliberately not in these numbers</h3>');
+  h.push('<div class="box"><p>Only the time you priced yourself is counted. The alert that was real and got closed quickly at the end of a long list of harmless ones, the deal that waited on a security questionnaire, the overnight hours where the cost is time available to somebody else rather than time spent, and the senior person pulled into an incident are all real, and none of them are in the figure above, because you did not price them and this report will not invent them for you.</p>');
   h.push('<p>If you want to know what is actually visible from outside right now rather than how long you go without looking, that is a different question and NopalCyber answers it with the NopalDiscovery report. This one tells you how long the gap is. That one tells you what is sitting in it today.</p></div>');
-  h.push('<p class="note" style="margin-top:26px">That is what it costs. Part 3 names every gap behind it, and what closes each one.</p>');
+  h.push('<p class="note" style="margin-top:22px">The cost is the symptom. Part 3 names each gap behind it, and the part of NopalCyber accountable for closing it.</p>');
   h.push('</div></div>');
   return h.join("");
 }
@@ -1269,8 +1234,8 @@ function lever(id,t,d,min,max,step,val,unit){
 function part3(m){
   var h = [];
   h.push('<div class="sect" id="p3"><div class="rwrap">');
-  h.push('<p class="plabel">Part 3 &middot; the fix map</p><h2>Every gap, and the thing that closes it</h2>');
-  h.push('<p class="lede">This part works at answer level: one card for every single answer that scored under 6.5, worst first, each in exactly the same format. A gap with no named fix is just a complaint, so every card names the part of NopalCyber accountable for closing it. There are no packages and no prices anywhere in this report, because the shape of anything beyond this is a conversation rather than a number on a web page.</p>');
+  h.push('<p class="plabel">Part 3</p><h2>The fix map</h2>');
+  h.push('<p class="lede">Every gap matched to the part of NopalCyber accountable for closing it, in the same format for each, because a gap with no named fix is just a complaint. No packages and no price list: this section exists so every gap has a named owner, and the shape of anything beyond that stays a conversation.</p>');
 
   h.push('<h3 class="blk">The parts of NopalCyber doing the work</h3>');
   h.push('<p class="note">Every fix below names one or more of these, so accountability is never vague. None of them carries a price here.</p>');
@@ -1303,7 +1268,7 @@ function part3(m){
   h.push('<p><b>3. The scoring platform is not what this is.</b> This check scores your answers. NopalCIQ scores your actual environment, continuously, and it is the thing that ends the argument about which issue matters most. Where a fix below names it, that is what is being proposed, and this report does not pretend to have done that work in three minutes.</p></div>');
 
   /* gap cards */
-  h.push('<h3 class="blk">Every gap, in your own words &middot; '+m.gaps.length+' found</h3>');
+  h.push('<h3 class="blk">Every gap, in your words, matched to the part accountable for it &middot; '+m.gaps.length+' found</h3>');
   h.push('<p class="note" style="max-width:80ch">What counts as a gap, and how these are ordered. Every scored answer that came in under 6.5 of 10 is a gap. Under 4 is High severity, 4 to 6.5 is Medium, and they run worst first. The unit here is one answer, not one area, which is what stops this reading as Part 1 printed twice. Every gap gets the same card, because if it was worth flagging it is worth naming who closes it. It is a directional list to prioritise a conversation, not a substitute for somebody spending a day with your team.</p>');
 
   if(m.gaps.length === 0){
@@ -1326,7 +1291,7 @@ function part3(m){
     h.push('<div><div class="h">Why it closes this</div><p>'+esc(r.fix.closes)+'</p><div class="h" style="margin-top:12px">What good looks like</div><p>'+esc(r.fix.good)+'</p></div></div>');
     h.push('</div>');
   });
-  h.push('<p class="note" style="margin-top:16px">A map is not a plan. Part 4 puts these in order and sequences them.</p>');
+  h.push('<p class="note" style="margin-top:22px">A map is not a plan. Part 4 sequences it: one move first, then the rest in order.</p>');
   h.push('</div></div>');
   return h.join("");
 }
@@ -1369,9 +1334,9 @@ function shortMoney(v){
 }
 
 function part4(m){
-  var h = [], ph = ["Prove it","Cover it","Make it stick"], wk = ["Weeks 1 to 4","Weeks 5 to 9","Weeks 10 to 13"], cum = [0.5,0.75,1];
+  var h = [], ph = ["Prove it","Connect it","Compound"], wk = ["Weeks 1 to 4","Weeks 5 to 9","Weeks 10 to 13"], cum = [0.5,0.75,1];
   h.push('<div class="sect wash" id="p4"><div class="rwrap">');
-  h.push('<p class="plabel">Part 4 &middot; the plan</p><h2>The first 90 days</h2>');
+  h.push('<p class="plabel">Part 4</p><h2>The plan</h2>');
   h.push('<p class="lede">One move first, then ninety days in the order the gaps set. This part works in phases. Every phase names the part of NopalCyber doing the work, and every phase is filtered through the goal you gave us.</p>');
 
   h.push('<div class="box tint"><h4>The order, and the one line rule behind it</h4>');
@@ -1387,7 +1352,7 @@ function part4(m){
   }
   h.push('</div>');
 
-  h.push('<h3 class="blk">Your twelve month goal, in your own words</h3>');
+  h.push('<h3 class="blk">Your 12 month goal, in your words</h3>');
   h.push('<div class="box amberb"><div style="font-family:var(--dsp);font-size:22px;font-weight:700">&ldquo;'+esc(m.goal.t)+'&rdquo;</div>');
   h.push('<p style="margin-top:10px">'+(m.goalArea?'We asked what one outcome you most want in the next twelve months. If a step below does not serve this, it did not make the plan.':'We asked what one outcome you most want in the next twelve months and you have not settled on one. Nothing below is filtered, so read the order as the raw one rather than one pointed at anything.')+'</p>');
   if(m.worry) h.push('<p class="note">We also asked where you think the next problem would come from. You said: &ldquo;'+esc(m.worry)+'&rdquo;'+(m.worryOwn?' And in your own words: &ldquo;'+esc(m.worryOwn)+'&rdquo;':'')+' That is your read rather than ours, it is quoted here and nowhere else, and it never changed a score.</p>');
@@ -1407,7 +1372,7 @@ function part4(m){
   h.push('</ul><div class="one">In one sentence: by day 90 the case argues itself, because the measured fix and the second move already exist.</div></div>');
   h.push('</div>');
 
-  h.push('<h3 class="blk">'+(m.moves.length>2?"Three phases, each with a named owner":(m.moves.length?"The phases, each with a named owner":"There is nothing here to sequence"))+'</h3>');
+  h.push('<h3 class="blk">'+(m.moves.length>2?"Your first 90 days: three phases, each with a named owner":(m.moves.length?"Your first 90 days, each phase with a named owner":"There is nothing here to sequence"))+'</h3>');
   if(!m.moves.length){
     h.push('<div class="box goodb"><p>Every answer came in at 6.5 or above, so there is no gap to phase. A plan built on nothing would be a plan we invented, and this report does not do that. The conversation worth having is about proving the position rather than repairing it.</p></div>');
   } else {
@@ -1428,18 +1393,19 @@ function part4(m){
     h.push('<p>It is fourth because your worst answers sit elsewhere, and doing four things badly is how none of them land. It is not dropped, it follows.</p></div>');
   }
 
-  h.push('<h3 class="blk">The trajectory: what the wasted hours cost at each milestone</h3>');
+  h.push('<h3 class="blk">The trajectory: what standing still costs at each milestone</h3>');
   h.push('<div class="chartwrap" id="chart">'+chartSVG(m)+'</div>');
   h.push('<p class="note" style="margin-top:10px"><b>How to read it.</b> The line starts at your Part 2 figure of <span class="Lcost">'+money(m.cost)+'</span> and falls as each phase lands. Each dot is a milestone and lower is better. Day 90 leaves <span class="Lleft">'+money(m.left90)+'</span> still going out of the door, because none of this claims to remove all of it.</p>');
 
   h.push('<div class="box tint" style="margin-top:14px"><h4>This one is our assumption, not your number</h4>');
   h.push('<p>How much of the wasted triage time is recovered by day 90. NopalCyber publishes a 90% reduction in false positives. This plan defaults to '+sp("Lrecov",Math.round(m.recov*100)+"%")+' of the triage hours, well below their own published figure, so nothing in the plan depends on a best case. The three phases take half, three quarters and all of whatever you set.</p>');
   h.push('<div class="levers">'+lever("lv_recov","Recovered by day 90","A planning assumption you can move, not a promise",5,60,5,Math.round(m.recov*100),"%")+'</div>');
+  h.push('</div>');
   h.push('<div class="tiles" style="margin-top:14px">');
-  h.push('<div class="tile"><div class="lab">Recovered by day 90</div><div class="val Lsaved">'+money(m.saved90)+'</div><div class="sub">Cumulative, across all three phases.</div></div>');
-  h.push('<div class="tile"><div class="lab">Still going out at day 90</div><div class="val Lleft">'+money(m.left90)+'</div><div class="sub">So nobody claims it all disappears.</div></div>');
-  h.push('<div class="tile"><div class="lab">Every month until it starts</div><div class="val Lmonthly">'+money(m.monthly)+'</div><div class="sub">The cost of the decision waiting.</div></div>');
-  h.push('</div></div>');
+  h.push('<div class="tile"><div class="lab">Back by day 30</div><div class="val Lp1">'+money(m.cost*m.recov*0.5)+'</div><div class="sub">Cumulative cost avoided once phase one lands.</div></div>');
+  h.push('<div class="tile"><div class="lab">Back by day 90</div><div class="val Lsaved">'+money(m.saved90)+'</div><div class="sub">Cumulative, across all three phases.</div></div>');
+  h.push('<div class="tile"><div class="lab">Still going out at day 90</div><div class="val Lleft">'+money(m.left90)+'</div><div class="sub">What is left, so nobody claims it all disappears.</div></div>');
+  h.push('</div>');
 
   h.push('<h3 class="blk">Start small, stack wins</h3>');
   h.push('<div class="box"><h4>A two week run on one part of your environment</h4>');
@@ -1456,7 +1422,7 @@ function part4(m){
 function part5(m){
   var h = [];
   h.push('<div class="sect" id="p5"><div class="rwrap">');
-  h.push('<p class="plabel">Part 5 &middot; the receipts</p><h2>Where every answer went</h2>');
+  h.push('<p class="plabel">Part 5</p><h2>The receipts</h2>');
   h.push('<p class="lede">Every answer changed something in this report. Here is the trace, so you can check the working. If this was forwarded to you: it came from a three minute check answered by a colleague, and everything above traces back to the answers below. Typed answers are quoted word for word, shape what the report says, and never change a score.</p>');
   QS.forEach(function(q){
     var a = S.ans[q.id]; if(!a) return;
@@ -1519,19 +1485,19 @@ function appendix(m){
 function ctaHTML(m){
   var h = [];
   h.push('<div class="cta"><div class="rwrap">');
-  h.push('<h2>The next step is a working session, not a sales call</h2>');
+  h.push('<p class="eyebrow">The next step</p><h2>A 30 minute security conversation, not a sales call</h2>');
   h.push('<p>Your environment as it runs today on one side of the table, and the version where the measurement does not stop on the other. Bring the people who actually work the alerts, not only the person who reports on them. Bring this report.</p>');
   h.push('<div class="acts">');
-  h.push('<button class="btn amber" id="a_book" type="button">Book the working session</button>');
+  h.push('<button class="btn amber" id="a_book" type="button">Book the conversation</button>');
   h.push('<button class="btn alt" id="a_dl" type="button">Download this report</button>');
   h.push('<button class="btn alt" id="a_print" type="button">Print it</button>');
   h.push('<button class="btn alt" id="a_mail" type="button">Email me this report</button>');
-  h.push('<button class="btn alt" id="a_wa" type="button">Send on WhatsApp</button>');
   h.push('<button class="btn alt" id="a_again" type="button">Start again</button>');
   h.push('</div></div></div>');
   h.push('<div class="ribbon"><div class="rwrap"><span class="tag">'+(CFG.live?"Live build":"Demo preview")+'</span>');
   h.push('<p><b>Honest by design, even where it costs the sale.</b> Every money figure above is computed from numbers you supplied and every input is adjustable. Scores come only from tapped answers. Typed answers are quoted and never scored. An assumption is labelled as an assumption wherever it appears. No prices appear anywhere in this report, no figure is put on a breach, and where your answers say a parallel run is the honest test rather than a switch, the report says that instead.</p>');
-  h.push('<p><b>What is real in this build and what is not.</b> Download saves a copy of this page as it currently stands. Print uses your browser. Email opens a draft in your own mail app. WhatsApp opens a real share. The booking button opens nopalcyber.com. '+(CFG.live ? ('Your answers were sent to the '+esc(CFG.org)+' team when this page opened' + (CFG.email ? ', and a copy was emailed to them.' : '.')) : 'Nothing has been sent anywhere, because this copy is running as a standalone file rather than on a server.')+'</p>');
+  h.push('<p><b>What is real in this build and what is not.</b> Download saves a real copy of this page as it currently stands, Print uses your browser, Email opens a draft in your own mail app, and the booking button opens nopalcyber.com. '+(CFG.live ? ('Your answers were sent to the '+esc(CFG.org)+' team when this page opened' + (CFG.email ? ', and a copy was emailed to them.' : '.')) : 'Nothing has been sent anywhere, because this copy is running as a standalone file rather than on a server.')+'</p>');
+  h.push('<p class="note" style="margin-top:18px;border-top:1px solid #23262C;padding-top:16px">NopalCyber &middot; The security of knowing you&rsquo;re secure &middot; Prepared '+esc(m.when)+' &middot; Built for NopalCyber</p>');
   h.push('</div></div>');
   return h.join("");
 }
@@ -1560,6 +1526,15 @@ function updateLive(){
   var c = $("chart"); if(c) c.innerHTML = chartSVG(M);
 }
 function bindLevers(){
+  var rst = $("lv_reset");
+  if(rst) rst.addEventListener("click", function(){
+    M.hrs = M.hrs0; M.noise = M.noise0; M.rate = 95;
+    var a=$("lv_hrs"), b=$("lv_noise"), c=$("lv_rate");
+    if(a){ a.value = M.hrs; $("lv_hrs_o").textContent = num(M.hrs)+" h"; }
+    if(b){ b.value = Math.round(M.noise*100); $("lv_noise_o").textContent = Math.round(M.noise*100)+"%"; }
+    if(c){ c.value = M.rate; $("lv_rate_o").textContent = money(M.rate); }
+    updateLive();
+  });
   var map = [
     ["lv_hrs", function(v){ M.hrs = v; }, function(v){ return num(v)+" h"; }],
     ["lv_noise", function(v){ M.noise = v/100; }, function(v){ return v+"%"; }],
@@ -1591,9 +1566,11 @@ function bindActions(){
   $("a_book").addEventListener("click", function(){ window.open("https://www.nopalcyber.com/contact","_blank"); });
   $("a_print").addEventListener("click", function(){ window.print(); });
   $("a_mail").addEventListener("click", function(){ window.location.href = "mailto:" + encodeURIComponent(M.email) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body); });
-  $("a_wa").addEventListener("click", function(){ window.open("https://wa.me/?text=" + encodeURIComponent(body), "_blank"); });
   $("a_again").addEventListener("click", function(){ S.ans = {}; S.i = 0; show("home"); setHero(214); });
   $("a_dl").addEventListener("click", downloadReport);
+  var tp = $("topprint"), td = $("topdl");
+  if(tp) tp.onclick = function(){ window.print(); };
+  if(td) td.onclick = downloadReport;
 }
 function downloadReport(){
   var clone = document.documentElement.cloneNode(true);
@@ -1610,6 +1587,8 @@ function buildReport(){
   M = recalc(compute());
   $("report").innerHTML = headHTML(M) + part1(M) + part2(M) + part3(M) + part4(M) + part5(M) + appendix(M) + ctaHTML(M);
   show("report");
+  ["pnav","topprint","topdl"].forEach(function(id){ var n=$(id); if(n) n.className = n.className.replace(/ ?hid/,""); });
+  $("topstart").textContent = "Start again";
   bindLevers(); bindActions();
   sendLead(M);
 }
